@@ -6,7 +6,7 @@ import { APP } from "./app.js"
 
 const context: FailureContext = failureContext(APP.errors ?? { reasons: [] })
 
-export const recognisable = (error: unknown): unknown => {
+const recognisable = (error: unknown): unknown => {
   if (error instanceof CommanderError)
     return new CliError("validation_error", error.message.replace(/^error: /, ""), { reason: "input.invalid" })
   if (error instanceof ValiError) {

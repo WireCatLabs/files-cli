@@ -8,8 +8,8 @@ Notable changes to `@wirecat/files-cli`. One section per version, newest first.
 
 - Started from `@wirecat/cli-template` 0.38.0.
 - `notes`, `folders`, `sources`, `import`, `sync` and `search notes`, moved from memo (`@wirecat/cli-memo` 0.156.0).
-- First start copies memo's notes and sources settings, its notes folder state and `people-notes.json`, from `wcat`'s
-  folders or else `cli-memo`'s, once.
+- First start copies memo's notes and sources settings, its notes folder state, `people-notes.json` and the OpenAI or
+  Anthropic key its sync enriched notes with, from `wcat` or else `cli-memo`, once.
 
 ### Changed — may break callers
 

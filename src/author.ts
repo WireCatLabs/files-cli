@@ -3,8 +3,6 @@ import { createInterface } from "node:readline"
 import { ReadStream } from "node:tty"
 import { CliError } from "@wirecat/cli-base"
 import { environmentOf } from "@wirecat/cli-core/cli"
-import type { Decider } from "@wirecat/cli-core/store"
-import type { Author } from "@wirecat/cli-core/store/areas"
 import type { Command } from "commander"
 import { terminalOf } from "./terminal.js"
 
@@ -12,7 +10,7 @@ import { terminalOf } from "./terminal.js"
  * The bot a run is recorded as when nothing names who runs it: no agent variable, and no person at a terminal. A
  * missing variable proves nothing; such a run proposes, and never decides.
  */
-export const UNATTENDED = "unattended"
+const UNATTENDED = "unattended"
 
 /** Read from the terminal itself, not stdin, which may hold the command's input. */
 const fromTerminal = async (question: string): Promise<string | null> => {
@@ -46,12 +44,6 @@ const agentIn = (env: NodeJS.ProcessEnv): string | undefined => {
   const agent = env.AI_AGENT?.trim().split("_")[0]
   if (agent) return agent
   return env.CLAUDECODE ? "claude-code" : undefined
-}
-
-/** Who writes, by the environment alone; for writes that decide nothing for the owner, such as a task edit. */
-export const authorOf = (env: NodeJS.ProcessEnv): Author => {
-  const agent = agentIn(env)
-  return agent === undefined ? "owner" : { bot: agent }
 }
 
 const ownerSays = async (command: Command, question: string): Promise<void> => {
@@ -97,31 +89,8 @@ export const whoRuns = async (
   return "owner"
 }
 
-/** The decider a store decide method takes. An unattended run is refused: it could be anyone, its own proposer too. */
-export const deciderOf = async (
-  command: Command,
-  env: NodeJS.ProcessEnv,
-  { asOwner, reason, question }: { asOwner?: boolean | undefined; reason?: string | undefined; question: string },
-): Promise<Decider> => {
-  const who = await whoRuns(command, env, { asOwner, question })
-  if (who === "owner") return "owner"
-  if (who.bot === UNATTENDED)
-    throw new CliError(
-      "confirmation_required",
-      "no agent is named and nobody is at a terminal, so nothing shows who decides; the owner decides at a " +
-        "terminal, an agent from its own session with --reason",
-      { reason: "decision.decider-unknown" },
-    )
-  if (!reason?.trim())
-    throw new CliError("validation_error", "an agent deciding for the owner gives --reason", {
-      reason: "proposal.reason-required",
-      param: "reason",
-    })
-  return { bot: who.bot, reason: reason.trim() }
-}
-
 /** An app's claim, not a check: anything that runs files can pass it, so it is no security boundary. */
-export const fromAppOption = (command: Command) =>
+const fromAppOption = (command: Command) =>
   command.option("--from-app", "you did this in WireCat Desktop: record it as yours, with no terminal question")
 
 export const byOption = (command: Command) =>

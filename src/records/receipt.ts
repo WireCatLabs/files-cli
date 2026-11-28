@@ -1,5 +1,5 @@
-import type { IngestError, TablePlace } from "@wirecat/cli-core"
-import { placeText, type Receipt } from "./input.js"
+import type { IngestError } from "@wirecat/cli-core"
+import type { Receipt } from "./input.js"
 
 /** The review kinds of what the import proposed, as `wcat review kind:` takes them: each ref's prefix. */
 const kindsOf = (proposed: readonly string[]) => [...new Set(proposed.map((ref) => ref.slice(0, ref.indexOf(":"))))]
@@ -7,8 +7,7 @@ const kindsOf = (proposed: readonly string[]) => [...new Set(proposed.map((ref) 
 /** The envelope's root is `/`: an empty JSON pointer would break the answer's issue shape. */
 const pointerOf = (pointer: string) => pointer || "/"
 
-const refusedLine = (one: IngestError & { place?: TablePlace }) =>
-  `refused ${one.place ? placeText(one.place) : pointerOf(one.pointer)} · ${one.message} (${one.code})`
+const refusedLine = (one: IngestError) => `refused ${pointerOf(one.pointer)} · ${one.message} (${one.code})`
 
 export const receiptText = (receipt: Receipt): string =>
   [

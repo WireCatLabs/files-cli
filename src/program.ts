@@ -118,8 +118,8 @@ export const definition = (options: FilesEnvironment = {}): ProgramDefinition =>
     runsCommand(IDENTITY),
   ],
   configure: (program) => provideTerminal(program, options.terminal),
-  prepare: () => {
-    migrateFromMemo(options.env ?? process.env)
+  prepare: (_program, environment) => {
+    migrateFromMemo(options.env ?? process.env, options.keyring ?? (environment.keyring as KeyringStore | undefined))
   },
 })
 

@@ -478,3 +478,56 @@ it("refuses in preview what sources add refuses, and takes only a web address", 
   ).rejects.toMatchObject({ code: "permission_error" })
   expect((transport as PageTransport & { calls: string[] }).calls).toEqual([])
 })
+
+it("refuses a bare number as a source, naming the document it may mean", async () => {
+  const { ref } = await add([file("bare.txt", "A bare number test.")])
+  const id = ref.slice("document:".length)
+  await expect(run(["sources", "show", id])).rejects.toMatchObject({
+    details: { reason: "ref.bare-number", suggestion: ref },
+  })
+  await expect(run(["sources", "show", "987654"])).rejects.toThrow(/no document has id 987654/)
+})
+
+it("acts as the owner in an agent's terminal only after a yes typed there", async () => {
+  const asked: string[] = []
+  const typed = (answer: string) => {
+    const streams = captureStreams()
+    const program = programFor({
+      streams,
+      env: agentEnv,
+      terminal: {
+        present: true,
+        answer: async (question: string) => {
+          asked.push(question)
+          return answer
+        },
+      },
+    })
+    provide(program, { ...environmentOf(program), stdin: Readable.from(["Pasted: the kestrel minutes."]) })
+    quiet(program)
+    return program.parseAsync(["sources", "add", "-", "--as-owner"], { from: "user" }).then(() => streams)
+  }
+  await expect(typed("n")).rejects.toMatchObject({ code: "cancelled" })
+  expect((await typed("y")).stdout.join("")).toContain("document:")
+  expect(asked).toHaveLength(2)
+})
+
+it("shows a source's text cut at the byte limit, and refuses a reference that is not a source", async () => {
+  const { ref } = await add([file("long.txt", "Kestrel minutes, long enough to cut.")])
+  expect(await run(["sources", "show", ref, "--bytes", "7"])).toMatchObject({
+    text: "Kestrel",
+    text_truncated: true,
+  })
+  await expect(run(["sources", "show", ref, "--bytes", "0"])).rejects.toThrow(/--bytes: a whole number/)
+  await expect(run(["sources", "show", "note:1"])).rejects.toThrow(/is not a source/)
+  const mcp = { ...env, AI_AGENT: MCP_AGENT }
+  await expect(run(["notes", "add", "--text-file", file("n.txt", "x")], { as: mcp })).rejects.toMatchObject({
+    code: "permission_error",
+  })
+  await expect(run(["notes", "add", "x", "--export"], { as: mcp })).rejects.toMatchObject({ code: "permission_error" })
+  await expect(run(["notes", "add", "x", "--text", "y"])).rejects.toThrow(/give the text once/)
+  await expect(run(["notes", "add", "x", "--export", "--format", "wiki"])).rejects.toThrow(/choose/)
+  await expect(run(["sources", "add", "-", "--as-owner"], { as: mcp, stdin: "x" })).rejects.toMatchObject({
+    code: "permission_error",
+  })
+})

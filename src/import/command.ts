@@ -210,7 +210,7 @@ export const importCommand = (
             ? {
                 ...(await importRecords(store, {
                   file: path,
-                  stdin: environmentOf(program).stdin ?? process.stdin,
+                  stdin: environmentOf(command).stdin ?? process.stdin,
                   account: `${provider}:${account}`,
                   dryRun,
                   onIssue,

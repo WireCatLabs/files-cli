@@ -51,6 +51,8 @@ the `base_url` on this computer. Only you choose them, with `files sources reade
 ## Moving from memo
 
 On its first start `files` copies the `notes` and `sources` settings from memo's config, the state of each notes
-folder and the old `people-notes.json`. It looks in `wcat`'s folders first, then in `cli-memo`'s. A setting
-`files` already has is kept. memo's files and your notes are not changed. A marker in the state folder records the
-move, so it runs once.
+folder and the old `people-notes.json`. It looks in `wcat`'s folders first, then in `cli-memo`'s. It also copies the
+OpenAI or Anthropic key memo's sync enriched your notes with, from memo's keyring entry into the one `files` reads.
+A setting or key `files` already has is kept. memo's files, its keyring entries and your notes are not changed. A
+marker in the state folder records the move, so it runs once. When the keyring does not answer, a later start copies
+the keys.

@@ -1,7 +1,15 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { configFilePath, resolvePaths, saveConfigFile } from "@wirecat/cli-base"
+import {
+  Credentials,
+  configFilePath,
+  type KeyringStore,
+  pathsAreOverridden,
+  resolvePaths,
+  saveConfigFile,
+} from "@wirecat/cli-base"
 import { configPath } from "./config.js"
+import { IDENTITY } from "./identity.js"
 import { filesPaths } from "./paths.js"
 
 /** memo's folders before and after it became wcat; wcat's first start moves `cli-memo` to `wcat`, so `wcat` is read first. */
@@ -18,11 +26,16 @@ const MOVED = ["notes", "sources"] as const
 const OLD_MARK = "memo:"
 const NEW_MARK = "files:"
 
+/** The providers whose key memo's sync enriched notes with, kept as `embeddings:<provider>` under memo's own service. */
+const KEY_PROVIDERS = ["openai", "anthropic"] as const
+
 export interface Migration {
   from: string | null
   config: string[]
   folders: number
   maps: string[]
+  /** The providers whose key was copied; never the key. */
+  keys: string[]
 }
 
 const readJson = (path: string): unknown => {
@@ -99,25 +112,89 @@ const copyMaps = (from: { config: string; state: string }, to: { config: string;
 }
 
 /**
- * On files' first start: the notes and sources settings from memo's config, its notes folders' state (memo's mark on
- * exported files becomes files'), and the old people-notes map. Only files' own folders are written: memo's stay as
- * they are, and the owner's notes are never touched. Once: a marker in files' state folder records it, also when
- * there was nothing to copy.
+ * The `embeddings:<provider>` entries under one tool's own service, where cli-core's enrichment reads that tool's key.
+ * Named as cli-core's embeddingKeys names them; cli-core 2.0.0 does not export it. No environment variable is read: a
+ * key in the environment is no stored entry to copy.
  */
-export const migrateFromMemo = (env: NodeJS.ProcessEnv): Migration | undefined => {
+const enrichmentKeys = (appName: string, prefix: string, env: NodeJS.ProcessEnv, keyring: KeyringStore | undefined) => {
+  const where = { appName, prefix, env }
+  const credentials = new Credentials({
+    configDir: resolvePaths(where).config,
+    service: appName,
+    isolated: pathsAreOverridden(where),
+    env,
+    ...(keyring ? { keyring } : {}),
+    warn: (message) => process.stderr.write(`${message}\n`),
+  })
+  return {
+    read: (provider: string) => credentials.read(`embeddings:${provider}`)?.secret,
+    write: (provider: string, key: string) => credentials.write(`embeddings:${provider}`, key, { signIn: true }),
+  }
+}
+
+/**
+ * memo's enrichment key for each provider, copied into files' own entry, which cli-core's enrichment reads for files.
+ * wcat's entry is read first, then cli-memo's. memo's entry stays, and files' own is never replaced.
+ */
+const copyKeys = (env: NodeJS.ProcessEnv, keyring: KeyringStore | undefined): string[] => {
+  const own = enrichmentKeys(IDENTITY.appName, IDENTITY.envPrefix, env, keyring)
+  const homes = MEMO_HOMES.map(({ appName, prefix }) => enrichmentKeys(appName, prefix, env, keyring))
+  const copied: string[] = []
+  for (const provider of KEY_PROVIDERS) {
+    if (own.read(provider) !== undefined) continue
+    const found = homes.map((home) => home.read(provider)).find((key) => key !== undefined)
+    if (found === undefined) continue
+    own.write(provider, found)
+    copied.push(provider)
+  }
+  return copied
+}
+
+/** The keys, or none when the keyring does not answer: that must not stop the command, and a later start tries again. */
+const keysIfAnswered = (env: NodeJS.ProcessEnv, keyring: KeyringStore | undefined): string[] | undefined => {
+  try {
+    return copyKeys(env, keyring)
+  } catch {
+    return undefined
+  }
+}
+
+const writeMarker = (path: string, done: Migration, keysPending: boolean) => {
+  mkdirSync(join(path, ".."), { recursive: true })
+  writeFileSync(path, JSON.stringify({ ...done, keys_pending: keysPending, at: new Date().toISOString() }))
+}
+
+/**
+ * On files' first start: the notes and sources settings from memo's config, its notes folders' state (memo's mark on
+ * exported files becomes files'), the old people-notes map and memo's enrichment keys. Only files' own folders and
+ * keyring entries are written: memo's stay as they are, and the owner's notes are never touched. Once: a marker in
+ * files' state folder records it, also when there was nothing to copy. Only the keys are tried again, on a later start,
+ * when the keyring did not answer.
+ */
+export const migrateFromMemo = (env: NodeJS.ProcessEnv, keyring?: KeyringStore): Migration | undefined => {
   const own = filesPaths(env)
   const marker = join(own.state, MARKER)
-  if (existsSync(marker)) return undefined
+  if (existsSync(marker)) {
+    const saved = readJson(marker)
+    if (!isRecord(saved) || saved.keys_pending !== true) return undefined
+    const keys = keysIfAnswered(env, keyring)
+    if (keys === undefined) return undefined
+    const done = { ...(saved as unknown as Migration), keys }
+    writeMarker(marker, done, false)
+    return done
+  }
   const home = homeOf(env)
+  // Without memo's folders there is no memo to take keys from, so a new owner's first start never asks the keyring.
+  const keys = home ? keysIfAnswered(env, keyring) : []
   const done: Migration = home
     ? {
         from: home.config,
         config: copyConfig(home.config, env),
         folders: copyFolderStates(home.state, own.state),
         maps: copyMaps(home, own),
+        keys: keys ?? [],
       }
-    : { from: null, config: [], folders: 0, maps: [] }
-  mkdirSync(own.state, { recursive: true })
-  writeFileSync(marker, JSON.stringify({ ...done, at: new Date().toISOString() }))
+    : { from: null, config: [], folders: 0, maps: [], keys: keys ?? [] }
+  writeMarker(marker, done, keys === undefined)
   return done
 }

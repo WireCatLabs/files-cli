@@ -229,6 +229,10 @@ describe("files sync", () => {
     const text = await run("notes", "show", join(vault, "Projects/Harbour.md"))
 
     expect(text).toContain("links: Kai Sample (not found)\n")
+    write("Projects/New.md", "Written after the sync.")
+    await expect(run("notes", "show", join(vault, "Projects/New.md"))).rejects.toMatchObject({
+      details: { reason: "note.not-imported" },
+    })
   })
 
   it("keeps a moved note's id, its links and its tags", async () => {
@@ -332,6 +336,27 @@ describe("files sync", () => {
     const found = await json("search", "notes", "budget", "--exact", "--timezone", "Europe/Madrid")
     expect(paths(found.items)).toEqual(["Projects/Lighthouse.md"])
     expect(found.missing ?? []).toEqual([])
+  })
+
+  it("moves the old people-notes.json map into the store as an about link, once", async () => {
+    await telegramPeople(["101", "Rin Example"])
+    await run("sync")
+    const store = await openStore({ env })
+    const person = (await subjectOf(store, "telegram:101").finally(() => store.close())).ref
+    const uid = person.slice("person:".length)
+    writeFileSync(
+      join(root, "config", "people-notes.json"),
+      JSON.stringify({ [uid]: join(vault, "People/Rin Example.md"), "999": join(vault, "Projects/Harbour.md") }),
+    )
+
+    await run("sync")
+    const about = async () =>
+      (await json("notes", "list", `about:"telegram:101"`)).items.filter(({ via }: { via: string }) => via === "about")
+    expect(paths(await about())).toEqual(["People/Rin Example.md"])
+    expect(JSON.parse(readFileSync(join(root, "state", "people-notes-imported.json"), "utf8"))).toEqual([uid])
+
+    await run("sync")
+    expect(await about()).toHaveLength(1)
   })
 
   it("searches by words alone when the model is not downloaded, and says why", async () => {
@@ -569,8 +594,25 @@ describe("notes written in files", () => {
     const added = await json("notes", "add", "--text-file", text)
     expect(added.text).toBe("Bring the harbour keys")
     await expect(run("notes", "add", "x", "--account", "telegram:1")).rejects.toThrow(/--account selects the account/)
-    await expect(run("notes", "add", "x", "--meeting", "999", "--account", "telegram:1")).rejects.toMatchObject({
-      code: expect.any(String),
+    await expect(run("notes", "add", "x", "--meeting", "7")).rejects.toThrow(/give --account/)
+    await expect(run("notes", "add", "x", "--meeting", "7", "--account", "zoom:me")).rejects.toMatchObject({
+      code: "not_found",
+    })
+    await telegramPeople(["101", "Rin Example"])
+    await expect(run("notes", "add", "x", "--meeting", "seven", "--account", "telegram:1")).rejects.toThrow(
+      /the meeting's id/,
+    )
+    await expect(run("notes", "add", "x", "--meeting", "999", "--account", "telegram:1")).rejects.toThrow(
+      /holds no meeting 999/,
+    )
+    await expect(run("notes", "add", "x", "--meeting", "7", "--account", "telegram")).rejects.toThrow(
+      /provider:account/,
+    )
+  })
+
+  it("refuses person:me while no person is marked as the owner", async () => {
+    await expect(run("notes", "add", "x", "--subject", "person:me")).rejects.toMatchObject({
+      details: { reason: "person.no-owner" },
     })
   })
 

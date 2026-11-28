@@ -10,7 +10,9 @@ import { createProgram, run } from "./program.js"
 import { runCli } from "./testing/harness.js"
 
 it("mcp serve offers search, read and write, and runs a command through the CLI", async () => {
-  const mcp = await mcpOverStdio((streams) => run(["personal", "mcp", "serve"], { tty: false, ...streams }))
+  const mcp = await mcpOverStdio((streams) =>
+    run(["personal", "mcp", "serve"], { tty: false, keyring: memoryKeyring(), ...streams }),
+  )
   try {
     expect((await mcp.tools()).sort()).toEqual(["files_read", "files_tools_search", "files_write"])
     const doctor = await mcp.call("files_read", { command: "doctor" })

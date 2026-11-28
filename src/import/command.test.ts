@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, symlinkSync, truncateSync, utimesSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { Readable } from "node:stream"
 import { captureStreams } from "@wirecat/cli-base"
 import { openStore } from "@wirecat/cli-core/store"
 import { expect, it, vi } from "vitest"
@@ -126,6 +127,44 @@ it("sends a records file to the records import, and records an agent's run as th
     created: 1,
     errors: [],
     by: "codex",
+  })
+})
+
+it("reads a whole JSON envelope, a vCard from stdin, and refuses a vCard under another provider", async () => {
+  const f = setUp()
+  const envelope = {
+    schema_version: 1,
+    source: { provider: "phone", account: "office-pbx", batch_id: "b2" },
+    records: [
+      {
+        key: "c2",
+        type: "event",
+        external_id: "1700000000.2",
+        operation: "upsert",
+        fields: { kind: "call", direction: "out", phone: "+34600000003", started_at: "2026-11-11T09:00:00Z" },
+      },
+    ],
+  }
+  const file = join(f.dir, "calls.json")
+  writeFileSync(file, `\n${JSON.stringify(envelope, null, 2)}\n`)
+  expect(await f.run(["import", file, "--account", "phone:office-pbx"])).toMatchObject({ created: 1, errors: [] })
+
+  const card = "BEGIN:VCARD\nVERSION:3.0\nFN:Kai Sample\nTEL:+34600000002\nEND:VCARD\n"
+  const fromStdin = async (account: string) => {
+    const streams = captureStreams()
+    const program = programFor({ streams, env: f.env, stdin: Readable.from([card]) })
+    await program.parseAsync(["import", "-", "--account", account, "--json"], { from: "user" })
+    return envelopeOf(streams.stdout.join("")).item as Record<string, unknown>
+  }
+  expect(await fromStdin("phone:pixel")).toMatchObject({ errors: [] })
+  await expect(fromStdin("import:my-notes")).rejects.toThrow(/--account phone:<device>/)
+  await expect(f.run(["import", join(f.dir, "missing.jsonl"), "--account", "phone:office-pbx"])).rejects.toMatchObject({
+    details: expect.objectContaining({ reason: "records.file-missing" }),
+  })
+  await expect(f.run(["import", join(f.dir, "nowhere"), ...ACCOUNT])).rejects.toMatchObject({ code: "not_found" })
+  mkdirSync(join(f.dir, "folder.jsonl"))
+  await expect(f.run(["import", join(f.dir, "folder.jsonl"), "--account", "phone:office-pbx"])).rejects.toMatchObject({
+    details: expect.objectContaining({ reason: "records.file-unreadable" }),
   })
 })
 
