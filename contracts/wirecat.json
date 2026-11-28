@@ -84,6 +84,48 @@
     },
     {
       "path": [
+        "notes",
+        "links",
+        "show"
+      ],
+      "summary": "show the note files about a person",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "notes.links.show",
+      "entity": "person_note_links"
+    },
+    {
+      "path": [
+        "notes",
+        "links",
+        "add"
+      ],
+      "summary": "link an imported note file to a person",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "notes.links.add",
+      "entity": "person_note_links"
+    },
+    {
+      "path": [
+        "notes",
+        "links",
+        "clear"
+      ],
+      "summary": "remove the owner's note-file links for a person",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "notes.links.clear",
+      "entity": "person_note_links"
+    },
+    {
+      "path": [
         "folders",
         "add"
       ],

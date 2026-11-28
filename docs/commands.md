@@ -168,6 +168,79 @@ files notes export [options]
 
 **Example:** `files notes export`
 
+### `files notes links`
+
+imported note files linked to the person behind an identity
+
+#### `files notes links show`
+
+show the note files about a person
+
+```sh
+files notes links show <identity> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `identity` | required | <messenger>:<name or id> of an identity of the person. |
+
+| Option | What it does |
+|---|---|
+| `--json` | print the standard JSON answer. |
+
+**Returns:** person note links — person, name, files; every field: files commands info notes links show
+
+**Example:** `files notes links show telegram:'Kai Sample'`
+
+#### `files notes links add`
+
+link an imported note file to a person
+
+**Changes something on this computer only.**
+
+```sh
+files notes links add <identity> <path> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `identity` | required | <messenger>:<name or id> of an identity of the person. |
+| `path` | required | the imported note file in a configured folder. |
+
+| Option | What it does |
+|---|---|
+| `--json` | print the standard JSON answer. |
+| `--as-owner` | act as you although an agent's terminal runs files (AI_AGENT or CLAUDECODE set); asks y/N at the terminal. |
+| `--from-app` | you did this in WireCat Desktop: record it as yours, with no terminal question. |
+
+**Returns:** person note links — person, name, files; every field: files commands info notes links add
+
+**Example:** `files notes links add telegram:'Kai Sample' /path/to/vault/People/Kai.md`
+
+#### `files notes links clear`
+
+remove the owner's note-file links for a person
+
+**Changes something on this computer only.**
+
+```sh
+files notes links clear <identity> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `identity` | required | <messenger>:<name or id> of an identity of the person. |
+
+| Option | What it does |
+|---|---|
+| `--json` | print the standard JSON answer. |
+| `--as-owner` | act as you although an agent's terminal runs files (AI_AGENT or CLAUDECODE set); asks y/N at the terminal. |
+| `--from-app` | you did this in WireCat Desktop: record it as yours, with no terminal question. |
+
+**Returns:** person note links — person, name, files; every field: files commands info notes links clear
+
+**Example:** `files notes links clear telegram:'Kai Sample'`
+
 ## `files folders`
 
 folders of notes: the id links and the store use, and the path on this computer

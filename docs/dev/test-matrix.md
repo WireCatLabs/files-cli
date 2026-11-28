@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**132 ✅ · 24 ⛔ · 0 ❌** — 47 commands, 109 options.
+**142 ✅ · 24 ⛔ · 0 ❌** — 50 commands, 116 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -34,6 +34,16 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `notes export` |  | ✅ |  |
 | `notes export` | `--output-dir` | ✅ |  |
 | `notes export` | `--format` | ✅ |  |
+| `notes links show` |  | ✅ |  |
+| `notes links show` | `--json` | ✅ |  |
+| `notes links add` |  | ✅ |  |
+| `notes links add` | `--json` | ✅ |  |
+| `notes links add` | `--as-owner` | ✅ |  |
+| `notes links add` | `--from-app` | ✅ |  |
+| `notes links clear` |  | ✅ |  |
+| `notes links clear` | `--json` | ✅ |  |
+| `notes links clear` | `--as-owner` | ✅ |  |
+| `notes links clear` | `--from-app` | ✅ |  |
 | `folders add` |  | ✅ |  |
 | `folders add` | `--format` | ✅ |  |
 | `folders update` |  | ✅ |  |

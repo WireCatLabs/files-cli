@@ -14,4 +14,5 @@ files doctor
 ```
 
 `doctor` needs no network and opens no keyring. It shows the version, where settings live, the profiles that
-exist, and whether other users of the computer can read the settings. Next: [use it](usage.md).
+exist, whether other users of the computer can read the settings, and whether each notes folder is there, has an
+ID and stays apart from the others. Next: [use it](usage.md).

@@ -401,21 +401,52 @@ describe("files sync", () => {
     await telegramPeople(["101", "Rin Example"])
     await run("sync")
 
-    // `wcat people notes links add` is wcat's; the owner's link is stored as it stores it.
-    const note = (await json("notes", "show", join(vault, "People/Rin Example.md"))).ref
-    const store = await openStore({ env })
-    try {
-      const person = (await subjectOf(store, "telegram:101")).ref
-      await store.notes.addLink({ from: note, to: person, kind: "about", origin: "owner", by: "owner" })
-    } finally {
-      await store.close()
-    }
+    const file = join(vault, "People/Rin Example.md")
+    expect(await json("notes", "links", "add", "telegram:101", file, "--from-app")).toMatchObject({
+      name: "Rin Example",
+      files: [file],
+    })
 
     const { items } = await json("notes", "list", `about:"telegram:Rin Example"`)
     expect(items.map(({ path, via }: { path: string; via: string }) => [path, via]).sort()).toEqual([
       ["People/Rin Example.md", "about"],
       ["Projects/Lighthouse.md", "through"],
     ])
+  })
+
+  it("leaves the note about a person to the owner: an agent is refused, --as-owner asks at a terminal", async () => {
+    await telegramPeople(["101", "Rin Example"])
+    await run("sync")
+    env = { ...env, AI_AGENT: "claude-code" }
+    const file = join(vault, "People/Rin Example.md")
+
+    await expect(json("notes", "links", "add", "telegram:101", file)).rejects.toMatchObject({
+      code: "permission_error",
+    })
+    for (const words of [
+      ["add", "telegram:101", file],
+      ["clear", "telegram:101"],
+    ])
+      await expect(json("notes", "links", ...words, "--as-owner")).rejects.toMatchObject({
+        code: "confirmation_required",
+      })
+  })
+
+  it("shows and clears the note files about a person, and refuses a file not imported yet", async () => {
+    await telegramPeople(["101", "Rin Example"])
+    await run("sync")
+    await run("notes", "links", "add", "telegram:Rin Example", join(vault, "People/Rin Example.md"), "--from-app")
+
+    expect(await run("notes", "links", "show", "telegram:101")).toBe(
+      `Rin Example: ${join(vault, "People/Rin Example.md")}\n`,
+    )
+    expect((await json("notes", "links", "clear", "telegram:101", "--from-app")).files).toEqual([])
+    expect((await json("notes", "links", "show", "telegram:101")).files).toEqual([])
+
+    write("People/New.md", "not synced yet\n")
+    await expect(
+      run("notes", "links", "add", "telegram:101", join(vault, "People/New.md"), "--from-app"),
+    ).rejects.toMatchObject({ code: "not_found", message: expect.stringContaining("files sync") })
   })
 
   it("lists the notes naming a person in a link two people's names fit", async () => {
