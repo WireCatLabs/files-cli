@@ -1,9 +1,13 @@
 import { existsSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { isCliError, type KeyringStore } from "@wirecat/cli-base"
-import { chosenTextModel, embedNotes as embedNoteChunksOf, textModels } from "@wirecat/cli-core/services"
-import { sharedModelsDirectory } from "@wirecat/cli-core/speech"
-import type { MessageStore } from "@wirecat/cli-core/store"
+import {
+  chosenTextModel,
+  embedNotes as embedNoteChunksOf,
+  type MessageStore,
+  sharedModelsDirectory,
+  textModels,
+} from "@wirecat/cli-core"
 import { APP } from "../app.js"
 
 /** About three chunks a second with e5-small on this laptop (2026-10-06): a run stays near three minutes, under a five-minute timer, and the next resumes. */

@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
 import { beforeEach, describe, expect, it } from "vitest"
 import { configPath, loadConfig } from "../config.js"
 import { answerOf } from "../testing/answer.js"

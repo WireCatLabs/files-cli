@@ -2,7 +2,7 @@ import { openSync } from "node:fs"
 import { createInterface } from "node:readline"
 import { ReadStream } from "node:tty"
 import { CliError } from "@wirecat/cli-base"
-import { environmentOf } from "@wirecat/cli-core/cli"
+import { environmentOf } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { terminalOf } from "./terminal.js"
 

@@ -8,13 +8,13 @@ import {
   LOCAL_READ,
   LOCAL_WRITE,
   listQuery,
+  type MessageStore,
   nativeTerms,
   termField,
   typedQuery,
   withQuery,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import { aiSettingPath, readAiSetting } from "@wirecat/cli-core/documents"
-import type { MessageStore } from "@wirecat/cli-core/store"
 import type { Command } from "commander"
 import { answers, itemAnswer, listAnswer, withStore } from "../answer.js"
 import { byOption, whoRuns } from "../author.js"

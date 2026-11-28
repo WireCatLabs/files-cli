@@ -3,6 +3,7 @@ import { type KeyringStore, processStreams, resolvePaths, type Streams } from "@
 import {
   appDoctorCommand,
   appMcpCommand,
+  appUpdate,
   commandsCommand,
   configCommand,
   createProgram as createSharedProgram,
@@ -14,9 +15,8 @@ import {
   runsCommand,
   skillCommand,
   upgradeCommand,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import type { FetchPageOptions } from "@wirecat/cli-core/documents"
-import { appUpdate } from "@wirecat/cli-core/update"
 import { Command } from "commander"
 import { trackAnswers } from "./answer.js"
 import { configuration } from "./config.js"

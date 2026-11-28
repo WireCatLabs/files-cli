@@ -1,6 +1,7 @@
 import { statSync } from "node:fs"
 import { basename, extname } from "node:path"
 import { CliError, isCliError } from "@wirecat/cli-base"
+import type { AddedSourceInput } from "@wirecat/cli-core"
 import {
   type AiImageRefusal,
   type aiImageReader,
@@ -16,7 +17,6 @@ import {
   type Section,
   sizeText,
 } from "@wirecat/cli-core/documents"
-import type { AddedSourceInput } from "@wirecat/cli-core/store/areas"
 import { transcriptText } from "./transcript.js"
 
 /** What files' folder import keeps of a file's text; `--max-chars` may raise it to the store's own limit. */
@@ -85,7 +85,8 @@ const NEXT: Record<string, string> = {
   "source.unsupported": "save it as PDF, Word or plain text and add that file",
   "source.no-text": "nothing was saved; add a file that holds text, or paste the text with files sources add -",
   "source.unreadable": "open it and save it again, or as PDF or plain text, and add that file",
-  "source.engine-missing": "reinstall files, which brings its readers (npm install -g @wirecat/files-cli)",
+  "source.engine-missing":
+    "files installs its readers on first use: run the same command once this computer can reach registry.npmjs.org",
   "source.too-large": "add a smaller part of it, or save only its text and add that",
   "source.url-refused": "give an http or https address of a public page",
   "source.url-status": "check the address in a browser; if it opens only for you, save the page as a file and add it",

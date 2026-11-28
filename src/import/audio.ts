@@ -4,14 +4,14 @@ import {
   decodeAudio,
   installedBytes,
   isInstalled,
+  type MessageStore,
   megabytes,
   modelsDirectory,
   recognizeLocalPieces,
   runFfmpeg,
   speechModel,
   type TimedText,
-} from "@wirecat/cli-core/speech"
-import type { MessageStore } from "@wirecat/cli-core/store"
+} from "@wirecat/cli-core"
 import { idOfPath } from "./external-id.js"
 import { type FoundFile, type ReadDocument, readBytes, sha256Of, titleOfName, unreadable } from "./files.js"
 

@@ -1,5 +1,5 @@
 import { metaOf } from "@wirecat/cli-base/commands"
-import { answerEntity, answerFields } from "@wirecat/cli-core/cli"
+import { answerEntity, answerFields } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import * as v from "valibot"
 

@@ -1,5 +1,6 @@
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { placeEngines } from "@wirecat/cli-core/testing"
 import { afterAll } from "vitest"
 import { assumeTerminal } from "../terminal.js"
 import { ARGV_LOG } from "./argv-log.js"
@@ -16,6 +17,8 @@ delete process.env.FILES_PROFILE
 delete process.env.FILES_READ_ONLY
 delete process.env.AI_AGENT
 delete process.env.CLAUDECODE
+// cli-core installs its PDF and web-page readers on first use, and tests have no network.
+placeEngines(process.env, ["unpdf", "defuddle"])
 // The suite's runs stand for the owner at a terminal unless a test hands in another.
 assumeTerminal({ present: true })
 

@@ -1,6 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import { pickPerson } from "@wirecat/cli-core"
-import type { IdentityRef, MessageStore } from "@wirecat/cli-core/store"
+import { type IdentityRef, type MessageStore, pickPerson } from "@wirecat/cli-core"
 
 const parsed = (reference: string): { provider: string; who: string } => {
   const match = /^([a-z][a-z0-9-]*):(.+)$/.exec(reference.trim())

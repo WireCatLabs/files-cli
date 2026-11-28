@@ -1,5 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import { onThisComputer } from "@wirecat/cli-core/models"
+import { onThisComputer } from "@wirecat/cli-core"
 import { loadConfig } from "../../config.js"
 import type { Reader } from "./types.js"
 

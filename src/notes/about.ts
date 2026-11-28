@@ -1,6 +1,4 @@
-import { formatReference } from "@wirecat/cli-core"
-import type { AccountKey, MessageStore } from "@wirecat/cli-core/store"
-import type { Link, Note } from "@wirecat/cli-core/store/areas"
+import { type AccountKey, formatReference, type Link, type MessageStore, type Note } from "@wirecat/cli-core"
 import type { Subject } from "../people/subject.js"
 
 /** A file in a notes folder is a `document:`, a written note a `note:`. */

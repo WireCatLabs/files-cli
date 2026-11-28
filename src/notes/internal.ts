@@ -1,7 +1,6 @@
 import { resolve } from "node:path"
 import { CliError } from "@wirecat/cli-base"
-import type { MessageStore } from "@wirecat/cli-core/store"
-import type { Note } from "@wirecat/cli-core/store/areas"
+import type { MessageStore, Note } from "@wirecat/cli-core"
 import type { Config } from "../config.js"
 import { type DialectName, dialectOf } from "./dialects/index.js"
 import { type ExportedNote, type ExportResult, exportNotes } from "./export.js"

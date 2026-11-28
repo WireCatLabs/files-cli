@@ -1,5 +1,5 @@
 import { appendFileSync } from "node:fs"
-import { createProgram as createSharedProgram, provide } from "@wirecat/cli-core/cli"
+import { createProgram as createSharedProgram, provide } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { definition, type FilesEnvironment } from "../program.js"
 import { provideTerminal } from "../terminal.js"

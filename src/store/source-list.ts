@@ -1,5 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import type { AccountKey, MessageStore } from "@wirecat/cli-core/store"
+import type { AccountKey, MessageStore } from "@wirecat/cli-core"
 import type { Command } from "commander"
 
 export const MEETING_WRITE_HELP = "the meeting account it acts as: provider:account, such as zoom:me@example.com"

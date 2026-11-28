@@ -1,8 +1,8 @@
 import { mkdirSync, mkdtempSync, readFileSync, renameSync, utimesSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { openStore } from "@wirecat/cli-core"
 import type { LoadEngine } from "@wirecat/cli-core/documents"
-import { openStore } from "@wirecat/cli-core/store"
 import { describe, expect, it, vi } from "vitest"
 import { folderNotes, importNotes } from "./import.js"
 
@@ -31,7 +31,7 @@ describe("document ingestion", () => {
     }
   })
 
-  it("imports CSV and extractor text, reports unsupported/missing/scan states and notices equal-size edits", async () => {
+  it("imports CSV and extractor text, reports unsupported/unreadable/scan states and notices equal-size edits", async () => {
     const root = mkdtempSync(join(tmpdir(), "files-formats-")),
       vault = join(root, "vault")
     const env = { ...process.env, FILES_STATE_DIR: join(root, "state") }
@@ -41,14 +41,10 @@ describe("document ingestion", () => {
     writeFileSync(join(vault, "proposal.docx"), Buffer.from("PK\x03\x04synthetic"))
     writeFileSync(join(vault, "legacy.doc"), "legacy")
     writeFileSync(join(vault, "scan.pdf"), "%PDF-synthetic")
-    const load: LoadEngine = async (name) => {
-      if (name === "mammoth")
-        throw Object.assign(new Error("Cannot find package 'mammoth'"), { code: "ERR_MODULE_NOT_FOUND" })
-      return {
-        getDocumentProxy: async () => ({ numPages: 1, loadingTask: { destroy: async () => {} } }),
-        extractText: async () => ({ text: "" }),
-      }
-    }
+    const load: LoadEngine = async () => ({
+      getDocumentProxy: async () => ({ numPages: 1, loadingTask: { destroy: async () => {} } }),
+      extractText: async () => ({ text: "" }),
+    })
     const store = await openStore({ path: join(root, "store.db") })
     try {
       const made = await store.notes.addFolder({ name: "vault" })
@@ -57,7 +53,7 @@ describe("document ingestion", () => {
       expect(first.changed).toBe(1)
       expect(first.notRead).toEqual([
         { path: "legacy.doc", status: "unsupported" },
-        { path: "proposal.docx", status: "engine-missing", engine: "mammoth" },
+        { path: "proposal.docx", status: "unreadable" },
         { path: "scan.pdf", status: "needs-agent" },
       ])
       const [budget] = await folderNotes(store, folder.id)

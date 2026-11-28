@@ -1,10 +1,18 @@
 import { existsSync } from "node:fs"
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { environmentOf, FETCH, LOCAL_READ, LOCAL_WRITE, REMOTE_READ } from "@wirecat/cli-core/cli"
+import {
+  type AddedSourceContent,
+  addedSourceKeyOf,
+  type Decider,
+  environmentOf,
+  FETCH,
+  LOCAL_READ,
+  LOCAL_WRITE,
+  type MessageStore,
+  REMOTE_READ,
+} from "@wirecat/cli-core"
 import { agentPictureReader, aiImageReader, type FetchPageOptions, MAX_TEXT_CHARS } from "@wirecat/cli-core/documents"
-import type { Decider, MessageStore } from "@wirecat/cli-core/store"
-import { type AddedSourceContent, addedSourceKeyOf } from "@wirecat/cli-core/store/areas"
 import { type Command, InvalidArgumentError } from "commander"
 import { answers, itemAnswer, listAnswer, withStore } from "../answer.js"
 import { APP } from "../app.js"

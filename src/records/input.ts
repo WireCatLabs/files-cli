@@ -1,8 +1,17 @@
 import { open } from "node:fs/promises"
 import { CliError } from "@wirecat/cli-base"
-import { envelopeOfText, type IngestError, isVcard, type VcardIssue } from "@wirecat/cli-core"
-import { type IngestReceipt, ingest, ingestLines, ingestVcard, jsonlLines } from "@wirecat/cli-core/services"
-import type { MessageStore } from "@wirecat/cli-core/store"
+import {
+  envelopeOfText,
+  type IngestError,
+  type IngestReceipt,
+  ingest,
+  ingestLines,
+  ingestVcard,
+  isVcard,
+  jsonlLines,
+  type MessageStore,
+  type VcardIssue,
+} from "@wirecat/cli-core"
 
 /** `vcard` holds the converter's notices, each `card` counted from 1. */
 export type Receipt = IngestReceipt & { vcard?: VcardIssue[] }

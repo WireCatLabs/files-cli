@@ -1,8 +1,15 @@
 import { type ErrorCode, errorCodes, type KeyringStore, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { environmentOf, FETCH, notLocalPaths, setExitCode } from "@wirecat/cli-core/cli"
+import {
+  environmentOf,
+  FETCH,
+  markStoreDamaged,
+  notLocalPaths,
+  openStore,
+  setExitCode,
+  storePath,
+} from "@wirecat/cli-core"
 import { attachmentMaxBytes, sizeText } from "@wirecat/cli-core/documents"
-import { markStoreDamaged, openStore, storePath } from "@wirecat/cli-core/store"
 import { type Command, Option } from "commander"
 import { answers, itemAnswer } from "./answer.js"
 import { APP, STORE_CLIENT } from "./app.js"

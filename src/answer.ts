@@ -1,6 +1,15 @@
 import type { Streams } from "@wirecat/cli-base"
-import { type Body, itemOf, type ListInput, listOf, outputFor, renderAnswer, rootOf } from "@wirecat/cli-core/cli"
-import { type MessageStore, openStore } from "@wirecat/cli-core/store"
+import {
+  type Body,
+  itemOf,
+  type ListInput,
+  listOf,
+  type MessageStore,
+  openStore,
+  outputFor,
+  renderAnswer,
+  rootOf,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { STORE_CLIENT } from "./app.js"
 import { decisionPolicy } from "./config.js"

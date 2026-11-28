@@ -1,4 +1,4 @@
-import type { AccountKey, MessageStore } from "@wirecat/cli-core/store"
+import type { AccountKey, MessageStore } from "@wirecat/cli-core"
 
 /**
  * The account files' reads run as: the owner's own notes. It names no stored account, so the list reader never adds
