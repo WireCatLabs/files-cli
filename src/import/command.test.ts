@@ -6,7 +6,7 @@ import { captureStreams } from "@wirecat/cli-base"
 import { openStore } from "@wirecat/cli-core"
 import { expect, it, vi } from "vitest"
 import { envelopeOf } from "../testing/answer.js"
-import { docxOf, pdfOf } from "../testing/office.js"
+import { docxOf, pdfOf, xlsxOf } from "../testing/office.js"
 import { programFor } from "../testing/program.js"
 import type { Hear } from "./audio.js"
 import { idOfPath } from "./external-id.js"
@@ -178,14 +178,23 @@ it("imports an agent's run as the owner's only from the app; --as-owner without 
   expect(await f.run(["import", f.folder, ...ACCOUNT, "--from-app"], agent)).toMatchObject({ created: 2, by: "owner" })
 })
 
-it("reads PDF and Word files with memo's own readers, and skips a PDF with no text", async () => {
+it("reads PDF, Word and sheet files with the notes folder's readers, and skips a PDF with no text", async () => {
   const f = setUp()
   writeFileSync(join(f.folder, "delivery.pdf"), pdfOf("The crane is due Friday"))
   writeFileSync(join(f.folder, "plan.docx"), docxOf(["Delivery plan", "Two trucks on Monday"]))
   writeFileSync(join(f.folder, "scan.pdf"), pdfOf(""))
+  writeFileSync(join(f.folder, "trucks.xlsx"), xlsxOf("Trucks", [["Truck"], ["Crane carrier"]]))
+  writeFileSync(join(f.folder, "old.xls"), Buffer.from([0xd0, 0xcf, 0x11, 0xe0]))
   const answer = await f.run(["import", f.folder, ...ACCOUNT])
-  expect(answer).toMatchObject({ created: 4, files: 4 })
-  expect(answer.skipped).toEqual([{ path: "scan.pdf", reason: expect.stringContaining("no text") }])
+  expect(answer).toMatchObject({ created: 5, files: 5 })
+  expect(answer.skipped).toEqual([
+    { path: "old.xls", reason: "no reader for .xls" },
+    { path: "scan.pdf", reason: expect.stringContaining("no text") },
+  ])
+  expect((await f.record(idOfPath("trucks.xlsx")))?.fields).toMatchObject({
+    text: expect.stringContaining("Row 2: Truck: Crane carrier"),
+    metadata: { format: "xlsx" },
+  })
   expect((await f.record(idOfPath("delivery.pdf")))?.fields).toMatchObject({
     title: "delivery",
     text: "The crane is due Friday",
@@ -195,7 +204,7 @@ it("reads PDF and Word files with memo's own readers, and skips a PDF with no te
     text: expect.stringContaining("Two trucks on Monday"),
     metadata: { format: "docx" },
   })
-  expect(await f.run(["import", f.folder, ...ACCOUNT])).toMatchObject({ created: 0, unchanged: 4 })
+  expect(await f.run(["import", f.folder, ...ACCOUNT])).toMatchObject({ created: 0, unchanged: 5 })
 })
 
 it("keeps a WebVTT or SubRip transcript as turns, with its timings and speakers beside the text", async () => {

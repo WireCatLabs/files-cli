@@ -9,11 +9,11 @@ import {
   setExitCode,
   storePath,
 } from "@wirecat/cli-core"
-import { attachmentMaxBytes, sizeText } from "@wirecat/cli-core/documents"
+import { attachmentMaxBytes, type ScanReaderChoice, scanReader, sizeText } from "@wirecat/cli-core/documents"
 import { type Command, Option } from "commander"
 import { answers, itemAnswer } from "./answer.js"
 import { APP, STORE_CLIENT } from "./app.js"
-import { decisionPolicy, loadConfig } from "./config.js"
+import { decisionPolicy, loadConfig, readScans } from "./config.js"
 import { errorObject } from "./failure.js"
 import { boundFolders, UNBOUND, unboundReason } from "./notes/bound.js"
 import { type EnrichmentReport, embedNoteChunks, type NoteChunksEmbedded } from "./notes/embed.js"
@@ -32,6 +32,8 @@ const issuesOf = (failed: SyncRun["failed"]) =>
 
 export interface SyncRun {
   notes: NotesImport[]
+  /** Who read the scans and pictures; absent when `read_scans` is off. */
+  scans?: { readScans: ScanReaderChoice; engine: string | null; warning?: string }
   /** The notes' chunks embedded for search by meaning this run. */
   notesEmbedded?: Omit<NoteChunksEmbedded, "enrichment">
   /** What enrichment sent to the owner's chosen provider this run; absent when it is off. */
@@ -48,12 +50,14 @@ const NOT_READ: Record<string, string> = {
   unreadable: "the file is damaged or locked",
 }
 
-const notReadReason = (status: string, engine?: string): string =>
-  status === "engine-missing"
-    ? `needs the ${engine ?? "missing"} reader`
-    : status === "too-large"
-      ? `larger than ${sizeText(attachmentMaxBytes())}; configure MESSAGING_ATTACHMENT_MAX_MIB`
-      : (NOT_READ[status] ?? status)
+const notReadReason = (status: string, engine?: string, reason?: string): string =>
+  reason !== undefined
+    ? reason
+    : status === "engine-missing"
+      ? `needs the ${engine ?? "missing"} reader`
+      : status === "too-large"
+        ? `larger than ${sizeText(attachmentMaxBytes())}; configure MESSAGING_ATTACHMENT_MAX_MIB`
+        : (NOT_READ[status] ?? status)
 
 const enrichmentLine = (run: EnrichmentReport): string =>
   `enrichment: ${run.enriched} of ${run.sent} records sent${run.provider ? ` to ${run.provider} ${run.model}` : ""}` +
@@ -69,11 +73,22 @@ const text = (run: SyncRun): string =>
         (n.deletionsSkipped === undefined ? "" : ` — deletions skipped: ${n.deletionsSkipped}`),
       ...(n.notRead ?? [])
         .slice(0, NOT_READ_SHOWN)
-        .map(({ path, status, engine }) => `  not read: ${path} — ${notReadReason(status, engine)}`),
+        .map(
+          ({ path, status, engine, reason }) =>
+            `  not read: ${path} — ${reason !== undefined && reason === n.ocr?.unavailable ? "waits for OCR, below" : notReadReason(status, engine, reason)}`,
+        ),
       ...((n.notRead?.length ?? 0) > NOT_READ_SHOWN
         ? [`  and ${(n.notRead?.length ?? 0) - NOT_READ_SHOWN} more not read — --json lists them all`]
         : []),
+      ...(n.ocr === undefined
+        ? []
+        : [
+            `  OCR${run.scans?.engine ? ` (${run.scans.engine})` : ""}: ${n.ocr.read} read, ${n.ocr.notRead} not read` +
+              (n.ocr.picturesWaiting ? `, ${n.ocr.picturesWaiting} pictures waiting` : "") +
+              (n.ocr.unavailable ? ` — ${n.ocr.unavailable}` : ""),
+          ]),
     ]),
+    ...(run.scans?.warning ? [`warning: ${run.scans.warning}`] : []),
     ...(run.notesEmbedded === undefined
       ? []
       : [
@@ -168,10 +183,29 @@ export const syncCommand = (program: Command, streams: Streams, env: NodeJS.Proc
           const ignore = config.notes?.ignore ?? []
           const skip = options.ignore ?? []
           const json = command.optsWithGlobals().json !== undefined
+          const choice = readScans(command)
+          const scans =
+            folders.length > 0
+              ? await scanReader(choice, {
+                  app: APP,
+                  env,
+                  command: APP.command,
+                  ...(keyring ? { keyring } : {}),
+                  ...(stop ? { signal: stop } : {}),
+                })
+              : undefined
+          if (scans)
+            run.scans = {
+              readScans: choice,
+              engine: scans.extractor ?? null,
+              ...(scans.warning ? { warning: scans.warning } : {}),
+            }
           for (const folder of folders)
             await attempt(`notes ${folder.path}`, async () => {
               const onFile = progressLine(streams.diagnostic, json, { step: "notes", unit: "files", label: folder.id })
-              run.notes.push(await importNotes(store, folder, { ignore, skip, env, onFile }))
+              run.notes.push(
+                await importNotes(store, folder, { ignore, skip, env, onFile, ...(scans ? { scans } : {}) }),
+              )
             })
           if (folders.length > 0)
             await attempt("notes by meaning", async () => {

@@ -1,6 +1,7 @@
-import { mkdirSync, mkdtempSync, readFileSync, renameSync, utimesSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, utimesSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { CliError } from "@wirecat/cli-base"
 import { openStore } from "@wirecat/cli-core"
 import type { LoadEngine } from "@wirecat/cli-core/documents"
 import { describe, expect, it, vi } from "vitest"
@@ -75,6 +76,76 @@ describe("document ingestion", () => {
         mine.ref,
       )
       expect(readFileSync(join(vault, "renamed.csv"), "utf8")).toBe("name,value\nBravo,200\n")
+    } finally {
+      await store.close()
+    }
+  })
+
+  it("reads a scanned PDF an earlier sync kept as not read once a scan reader is given, and saves its reading", async () => {
+    const root = mkdtempSync(join(tmpdir(), "files-scan-pdf-")),
+      vault = join(root, "vault")
+    const env = { ...process.env, FILES_STATE_DIR: join(root, "state") }
+    mkdirSync(vault)
+    writeFileSync(join(vault, "scan.pdf"), "%PDF-synthetic")
+    const load: LoadEngine = async () => ({
+      getDocumentProxy: async () => ({ numPages: 1, loadingTask: { destroy: async () => {} } }),
+      extractText: async () => ({ text: "" }),
+    })
+    const read = vi.fn(async (bytes: () => Promise<Uint8Array>, file: { name: string; mime: string }) => {
+      if (file.name !== "scan.pdf") throw new CliError("validation_error", "not a scan")
+      expect(file.mime).toBe("application/pdf")
+      expect(Buffer.from(await bytes()).toString()).toBe("%PDF-synthetic")
+      return "Scanned harbour lease"
+    })
+    const store = await openStore({ path: join(root, "store.db") })
+    try {
+      const made = await store.notes.addFolder({ name: "vault" })
+      const folder = { id: made.id, path: vault, format: "obsidian" as const }
+      expect((await importNotes(store, folder, { loadEngine: load, env })).notRead).toEqual([
+        { path: "scan.pdf", status: "needs-agent" },
+      ])
+      const scanned = await importNotes(store, folder, {
+        loadEngine: load,
+        env,
+        scans: { extractor: "ocr:test", read },
+      })
+      expect(scanned).toMatchObject({ notes: 1, changed: 1, ocr: { read: 1, notRead: 0 } })
+      expect(scanned.notRead).toBeUndefined()
+      const [note] = await folderNotes(store, folder.id)
+      expect(note?.text).toBe("Scanned harbour lease")
+      const [state] = readdirSync(join(root, "state", "folders"))
+      const saved = JSON.parse(readFileSync(join(root, "state", "folders", state as string), "utf8"))
+      expect(saved.documents["scan.pdf"]).toMatchObject({ extractor: "ocr:test" })
+      await importNotes(store, folder, { loadEngine: load, env, scans: { extractor: "ocr:test", read } })
+      expect(read.mock.calls.filter(([, file]) => file.name === "scan.pdf")).toHaveLength(1)
+    } finally {
+      await store.close()
+    }
+  })
+
+  it("does not read a scanned PDF again while the reader refuses every PDF the same way", async () => {
+    const root = mkdtempSync(join(tmpdir(), "files-scan-refused-")),
+      vault = join(root, "vault")
+    const env = { ...process.env, FILES_STATE_DIR: join(root, "state") }
+    mkdirSync(vault)
+    writeFileSync(join(vault, "lease.pdf"), "%PDF-synthetic")
+    const load: LoadEngine = async () => ({
+      getDocumentProxy: async () => ({ numPages: 1, loadingTask: { destroy: async () => {} } }),
+      extractText: async () => ({ text: "" }),
+    })
+    const read = vi.fn(async (_bytes: () => Promise<Uint8Array>, file: { name: string; mime: string }) => {
+      throw new CliError("validation_error", `scans are not read: no PDF engine for ${file.mime}`)
+    })
+    const store = await openStore({ path: join(root, "store.db") })
+    try {
+      const made = await store.notes.addFolder({ name: "vault" })
+      const folder = { id: made.id, path: vault, format: "obsidian" as const }
+      const scans = { extractor: "ocr:test", read }
+      for (const _ of [1, 2])
+        expect((await importNotes(store, folder, { loadEngine: load, env, scans })).notRead).toEqual([
+          { path: "lease.pdf", status: "needs-agent", reason: "scans are not read: no PDF engine for application/pdf" },
+        ])
+      expect(read.mock.calls.filter(([, file]) => file.name === "lease.pdf")).toHaveLength(1)
     } finally {
       await store.close()
     }

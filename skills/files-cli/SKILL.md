@@ -1,6 +1,6 @@
 ---
 name: files-cli
-description: Use files, the WireCat CLI for the files on this computer, from an agent. It brings notes folders, Obsidian vaults, PDF and Word documents, transcripts and recordings into the shared local store, searches the notes, and keeps the owner's own notes. Use when a task needs the owner's notes or local documents, or asks to add, sync or search a notes folder.
+description: Use files, the WireCat CLI for the files on this computer, from an agent. It brings notes folders, Obsidian vaults, PDF and Word documents, spreadsheets, scans and pictures read by OCR, transcripts and recordings into the shared local store, searches the notes, and keeps the owner's own notes. Use when a task needs the owner's notes or local documents, or asks to add, sync or search a notes folder.
 metadata:
   openclaw:
     requires:

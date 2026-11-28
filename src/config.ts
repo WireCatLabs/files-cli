@@ -1,14 +1,18 @@
 import { CliError, configFilePath, resolvePaths, saveConfigFile } from "@wirecat/cli-base"
 import {
+  baseContext,
   type Configuration,
   commandPermissions,
   DEFAULT_DECISION_POLICY,
   type DecisionPolicy,
+  fromFile,
   issueMessage,
   onThisComputer,
   readConfigFile,
   settingsFor,
 } from "@wirecat/cli-core"
+import { DOCUMENT_SCAN_SETTINGS, type ScanReaderChoice } from "@wirecat/cli-core/documents"
+import type { Command } from "commander"
 import * as v from "valibot"
 import { IDENTITY } from "./identity.js"
 import { DIALECTS } from "./notes/dialects/index.js"
@@ -53,7 +57,18 @@ export const permissions = commandPermissions()
 export const configuration: Configuration = settingsFor(IDENTITY, {
   permissions,
   defaults: { notes: v.optional(NotesSchema), sources: v.optional(SourcesSchema) },
+  profile: DOCUMENT_SCAN_SETTINGS.profile,
+  settings: DOCUMENT_SCAN_SETTINGS.settings,
 })
+
+/** `read_scans`: who reads the text of scans and pictures in the notes folders; `local` unless set. */
+export const readScans = (command: Command): ScanReaderChoice => {
+  // files keeps no profiles: the setting is the whole program's, under `defaults`.
+  const { settings } = baseContext(command, (flags, options) =>
+    configuration.resolveSettings(flags, { ...options, needsProfile: false }),
+  )
+  return fromFile<ScanReaderChoice>(settings, "read_scans", "local").value
+}
 
 export const configPath = (env: NodeJS.ProcessEnv = process.env): string =>
   configFilePath(resolvePaths({ appName: IDENTITY.appName, prefix: IDENTITY.envPrefix, env }).config)

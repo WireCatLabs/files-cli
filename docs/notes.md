@@ -105,14 +105,18 @@ To change a folder's format, add it again with `--format`, or use `files folders
 | Files | Extensions | What files keeps |
 |---|---|---|
 | Text and Markdown | `.txt`, `.md`, `.markdown` | The text, links and tags |
-| Tables | `.csv`, `.tsv`, `.xlsx`, `.ods` | Cell values, with the sheet, row and column |
-| Documents, slides and e-books | `.odt`, `.pptx`, `.epub` | The text, without the layout |
-| PDF and Word | `.pdf`, `.docx`, `.doc` | The text, with PDF page numbers |
+| Tables | `.csv`, `.tsv`, `.xlsx`, `.ods` | One line per row, `Row 2: Item: Rent; Amount: 1200`, under a `# <sheet>` heading |
+| Documents, slides and e-books | `.odt`, `.odp`, `.pptx`, `.epub`, `.rtf` | The text, without the layout |
+| PDF and Word | `.pdf`, `.docx`, `.doc` | The text |
 | Web pages saved as files | `.html`, `.htm` | The page's main text and title |
+| Scans and pictures | a PDF with no text in it, `.jpg`, `.jpeg`, `.png`, `.webp` | The text OCR finds in it, see [Scans and pictures](#scans-and-pictures) |
 
-Some files cannot be read: scanned PDFs (pictures of pages, with no text in them), old `.xls` files,
-and files larger than 10 GiB (`MESSAGING_ATTACHMENT_MAX_MIB` sets another limit). files keeps up to 200,000 characters of each file. The import report
-lists every file it could not read, and why, on every run until the file changes:
+A search hit names the file by its path inside the folder. Its excerpt is the line that holds the words, so a hit in a
+sheet shows its row and the names of its columns. The PDF page and the sheet's name are not shown yet.
+
+Some files cannot be read: old `.xls` files (save them as `.xlsx`), and files larger than 10 GiB
+(`MESSAGING_ATTACHMENT_MAX_MIB` sets another limit). files keeps up to 200,000 characters of each file. The import
+report lists every file it could not read, and why, on every run until the file changes:
 
 ```text
 notes /home/you/Notes: 41 notes, 2 changed, 0 moved, 0 gone, 1 not read
@@ -121,7 +125,45 @@ notes /home/you/Notes: 41 notes, 2 changed, 0 moved, 0 gone, 1 not read
 
 The text report names the first 10; with `--json`, the whole list is `not_read` in each folder's report, with the reason as `status`:
 `too-large`, `unsupported`, `needs-agent` (no text, such as a scan), `unreadable` (damaged or locked) or
-`engine-missing`. The count of notes leaves out the files that were not read.
+`engine-missing`. A scan or a picture OCR did not read also has `reason`, in words. The count of notes leaves out the
+files that were not read.
+
+### Scans and pictures
+
+A PDF with no text in it (pictures of pages) and a JPEG, PNG or WebP picture are read by OCR, which finds the text in
+a picture. The `read_scans` setting chooses who reads them:
+
+| `read_scans` | Who reads scans and pictures |
+|---|---|
+| `local` (the default) | The `tesseract` program on this computer, in Russian and English. Nothing leaves the computer |
+| `anthropic`, `openai` | The AI model you chose with `wcat models ai set`, at that provider's own address, once you allow it pictures (`--images`) |
+| `off` | No one: scans stay not read, and new pictures are not looked at. Notes read from pictures before stay |
+
+```sh
+files config set --defaults read_scans off
+```
+
+A picture becomes a note only when OCR finds text in it. A picture with no text, such as a photo pasted into a vault,
+stays in `not_read` with its reason, so `files notes list` does not fill with empty notes. It is not read again until
+the file changes or another engine is chosen.
+
+Until tesseract is installed, scans stay not read and new pictures are only counted. The report says so once:
+
+```text
+notes /home/you/Notes: 41 notes, 0 changed, 0 moved, 0 gone, 1 not read
+  not read: Scans/lease.pdf — waits for OCR, below
+  OCR: 0 read, 1 not read, 12 pictures waiting — scans are not read: reading scans on this computer needs the tesseract program …
+```
+
+Install it (`apt install tesseract-ocr tesseract-ocr-rus tesseract-ocr-osd`, or `brew install tesseract tesseract-lang`)
+and the next `files sync` reads them. Without the `osd` data tesseract cannot turn a page that lies on its side, and
+the sync says so. A scanned PDF also needs the optional package `@napi-rs/canvas`, installed where files is
+(`npm install -g @napi-rs/canvas` next to a global install); without it, the scan's reason names it.
+
+OCR reads up to 20 pages of a file and 100 pages a sync; the rest wait for the next sync. With `--json`, each folder's
+report has `ocr` (`read` this run, `not_read`, `pictures_waiting`, and `unavailable` when no engine can read), and the
+sync's `scans` names `read_scans` and the engine, such as `ocr:v2:tesseract@5.3.0:rus+eng`. A change of engine or
+version reads the scans it could not read again.
 
 ### Skip some files
 

@@ -29,7 +29,7 @@ refused (`record.provider-not-imported`): its own sync owns it. Keep one account
 |---|---|
 | `.txt`, `.text` | A document; its title is the file name |
 | `.md`, `.markdown` | A document; its title is the first heading, past any front matter, else the file name |
-| `.pdf`, `.docx` | A document, read on this computer by the readers of [Files it can read](notes.md#files-it-can-read); its title is the file's own, else its name. A scanned PDF holds no text and is skipped |
+| `.pdf`, `.docx`, `.doc`, `.rtf`, `.odt`, `.odp`, `.pptx`, `.epub`, `.csv`, `.tsv`, `.xlsx`, `.ods`, `.html`, `.htm` | A document, read on this computer by the readers of [Files it can read](notes.md#files-it-can-read); its title is the file's own, else its name. A scanned PDF holds no text and is skipped: a folder import does not read by OCR |
 | `.vtt`, `.srt` | A transcript: one `Name: text` line per turn, as [Sources you add by hand](sources.md#add-a-source) keeps it. The timings and speakers go to `metadata.transcript` |
 | `.wav`, `.mp3`, `.m4a`, `.ogg`, `.opus`, `.flac` | With `--transcribe`, what was said, heard on this computer ([Recordings](#recordings)); without it the recording is skipped |
 | `.json`, `.jsonl` given on its own | Records, as `wcat records import` reads them ([Custom integrations](#custom-integrations)) |
@@ -95,7 +95,7 @@ Each file is a `document` record with:
 | `updated_at` | Its modification time |
 | `url` | The file's `file://` address on this computer |
 | `metadata.path` | Its path inside the folder |
-| `metadata.format` | `text`, `markdown`, `pdf`, `docx`, `vtt` or `srt` |
+| `metadata.format` | `text`, `markdown`, `vtt`, `srt`, or the document's extension without its dot: `pdf`, `docx`, `xlsx`, … |
 | `metadata.extractor` | The reader of a PDF or Word file, with its version |
 | `metadata.transcript` | For a transcript: `cues`, `start_seconds`, `end_seconds` and `speakers` |
 | `metadata.audio` | For a recording: its length in `seconds`, the speech `model` and the number of `pieces` |
