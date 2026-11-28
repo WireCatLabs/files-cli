@@ -7,27 +7,88 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**71 ✅ · 24 ⛔ · 0 ❌** — 34 commands, 61 options.
+**132 ✅ · 24 ⛔ · 0 ❌** — 47 commands, 109 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
+| `notes show` |  | ✅ |  |
+| `notes list` |  | ✅ |  |
+| `notes list` | `--limit` | ✅ |  |
+| `notes list` | `--page` | ✅ |  |
+| `notes add` |  | ✅ |  |
+| `notes add` | `--text` | ✅ |  |
+| `notes add` | `--text-file` | ✅ |  |
+| `notes add` | `--title` | ✅ |  |
+| `notes add` | `--subject` | ✅ |  |
+| `notes add` | `--meeting` | ✅ |  |
+| `notes add` | `--account` | ✅ |  |
+| `notes add` | `--export` | ✅ |  |
+| `notes add` | `--format` | ✅ |  |
+| `notes edit` |  | ✅ |  |
+| `notes edit` | `--revision` | ✅ |  |
+| `notes edit` | `--text` | ✅ |  |
+| `notes edit` | `--text-file` | ✅ |  |
+| `notes edit` | `--export` | ✅ |  |
+| `notes edit` | `--format` | ✅ |  |
+| `notes remove` |  | ✅ |  |
+| `notes export` |  | ✅ |  |
+| `notes export` | `--output-dir` | ✅ |  |
+| `notes export` | `--format` | ✅ |  |
+| `folders add` |  | ✅ |  |
+| `folders add` | `--format` | ✅ |  |
+| `folders update` |  | ✅ |  |
+| `folders update` | `--format` | ✅ |  |
+| `folders remove` |  | ✅ |  |
+| `folders remove` | `--allow-delete` | ✅ |  |
+| `folders remove` | `--yes` | ✅ |  |
+| `folders list` |  | ✅ |  |
+| `sources add` |  | ✅ |  |
+| `sources add` | `--reason` | ✅ |  |
+| `sources add` | `--as-owner` | ✅ |  |
+| `sources add` | `--from-app` | ✅ |  |
+| `sources add` | `--title` | ✅ |  |
+| `sources add` | `--subject` | ✅ |  |
+| `sources add` | `--keep-copy` | ✅ |  |
+| `sources add` | `--max-chars` | ✅ |  |
+| `sources preview` |  | ✅ |  |
+| `sources show` |  | ✅ |  |
+| `sources show` | `--bytes` | ✅ |  |
+| `sources mentions` |  | ✅ |  |
+| `sources remove` |  | ✅ |  |
+| `sources remove` | `--as-owner` | ✅ |  |
+| `sources remove` | `--from-app` | ✅ |  |
+| `sources suggest` |  | ✅ |  |
+| `sources suggest` | `--as-owner` | ✅ |  |
+| `sources suggest` | `--from-app` | ✅ |  |
+| `sources suggest` | `--provider` | ✅ |  |
+| `sources suggest` | `--model` | ✅ |  |
+| `sources suggest` | `--subject` | ✅ |  |
+| `sources suggest` | `--rescan` | ✅ |  |
+| `sources readers list` |  | ✅ |  |
+| `sources readers set` |  | ✅ |  |
+| `sources readers set` | `--as-owner` | ✅ |  |
+| `sources readers set` | `--from-app` | ✅ |  |
+| `sources readers set` | `--model` | ✅ |  |
+| `sources readers set` | `--base-url` | ✅ |  |
+| `import` |  | ✅ |  |
+| `import` | `--as-owner` | ✅ |  |
+| `import` | `--from-app` | ✅ |  |
+| `import` | `--account` | ✅ |  |
+| `import` | `--transcribe` | ✅ |  |
+| `import` | `--dry-run` | ✅ |  |
+| `sync` |  | ✅ |  |
+| `sync` | `--folder` | ✅ |  |
+| `sync` | `--ignore` | ✅ |  |
+| `sync` | `--no-embed` | ✅ |  |
+| `search notes` |  | ✅ |  |
+| `search notes` | `--limit` | ✅ |  |
+| `search notes` | `--page` | ✅ |  |
+| `search notes` | `--exact` | ✅ |  |
+| `search notes` | `--timezone` | ✅ |  |
+| `search notes` | `--filter` | ✅ |  |
+| `search notes` | `--source` | ✅ |  |
 | `commands` |  | ✅ |  |
 | `commands info` |  | ✅ |  |
-| `session start` |  | ✅ |  |
-| `session start` | `--credential-storage` | ✅ |  |
-| `session status` |  | ✅ |  |
-| `session status` | `--check` | ✅ |  |
-| `session end` |  | ✅ |  |
-| `session list` |  | ✅ |  |
-| `comments list` |  | ✅ |  |
-| `comments list` | `--limit` | ✅ |  |
-| `comments list` | `--page` | ✅ |  |
-| `comments list` | `--all` | ✅ |  |
-| `comments show` |  | ✅ |  |
-| `comments create` |  | ✅ |  |
-| `comments create` | `--text` | ✅ |  |
-| `comments update` |  | ✅ |  |
-| `comments update` | `--text` | ✅ |  |
 | `doctor` |  | ✅ |  |
 | `doctor` | `--online` | ✅ |  |
 | `doctor reports show` |  | ⛔ | cli-core's appDoctorCommand; its app-mcp-command test creates and shows a report |

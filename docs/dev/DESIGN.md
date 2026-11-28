@@ -3,28 +3,22 @@
 Written by `npx @wirecat/cli-template new`. The agent reads it first, asks the further questions the reference CLI
 does not answer, and starts building only after the owner has read it.
 
-## First task
+## Where it comes from
 
-Delete this section once every step is done (WC-DOC-3).
+Extracted from cli-memo in the memo split (plan in cli-core `docs/dev/plans/2026-11-28-memo-split-wirecat.md`, PR
+WireCatLabs/cli-core#3443). memo's `notes`, `folders`, `sources`, `import` and the notes part of `sync` moved here,
+with their tests. `search notes` is mounted too. `tags` and `tasks` stay in `wcat` (decided 2026-11-28): cli-core's
+shared builders for them are made for messengers.
 
-1. If an answer below is missing, ask the owner the [design interview](skills/design-interview/SKILL.md).
-2. Learn how a command reaches a service from the sample (`AGENTS.md`, "The sample"), and the domain, the
-   store and its commands from the reference CLI below. Build the first command on the sample.
-3. Ask the further questions in the interview that the reference CLI does not answer, and write the answers here.
-   Build only after the owner has read this page.
-4. When the first command reaches the service, rewrite `README.md`, `docs/index.md` and the description in
-   `package.json` and `skills/files-cli/SKILL.md` to say what the tool does and who it is for. Rewrite
-   `appMcpCommand`'s `name` and `untrusted` in `src/program.ts` too: name the kinds of outside text the CLI
-   carries (WC-MCP-11). Rewrite the tagline and the sign-in texts of `DESKTOP` in `src/identity.ts`, then run
-   `pnpm generate`: WireCat Desktop shows them before it installs the tool.
+memo's command builders take `(program, streams, env)`. They are mounted in cli-core's shared program, built for each
+run with that run's streams, environment and keyring (`src/program.ts`). Answers are drawn by cli-core's
+`renderAnswer`, with the program's own `--json`.
 
 ## Answers
 
 - **Category:** notes
 - **Content languages:** en, ru, es
-- **Sign-in:** none
-- **The API:** official API documentation only
-- **API description:** none
+- **Sign-in:** none. The readers that call a model use the shared `models ai` key of every WireCat tool.
 - **How people filter:** by time, by words in the text
 - **Never in the store, a log or the output:** tokens and passwords
 - **Untrusted input:** files and attachments, names and titles set by others, links

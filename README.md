@@ -1,6 +1,8 @@
-# files: files CLI for AI agents
+# files: your notes folders and documents for AI agents
 
-A new WireCat CLI, started from cli-template. One tool for you and for Claude Code, Codex or any agent that speaks MCP.
+The WireCat CLI for the files on your computer: folders of Markdown notes, Obsidian vaults, PDF and Word documents,
+transcripts and recordings. It brings them into the shared local store, so your agent finds them and `wcat` reads them
+next to your messages and mail. Nothing leaves your computer, and your note files are only read.
 
 <p align="center">
   <a href="https://github.com/WireCatLabs/files-cli/blob/main/docs/index.md">Docs</a> ·
@@ -8,19 +10,13 @@ A new WireCat CLI, started from cli-template. One tool for you and for Claude Co
   <a href="https://github.com/WireCatLabs/files-cli/blob/main/docs/usage.md">Usage</a>
 </p>
 
-- **Commands made for the job.** `files commands` lists them, each with its own help and `--json`.
-- **Your agent gets the same commands as tools.** An MCP server and an agent skill come with it, no second codebase.
-- **You decide what it may change.** Each profile allows, asks or denies each command, and a delete needs a key of
-  its own.
+- **Notes folders stay in sync.** `files folders add <path>` once, then `files sync` reads only what changed.
+- **Search by words and by meaning.** `files search notes "budget"` finds notes, PDFs and transcripts.
+- **Your agent gets the same commands as tools.** An MCP server and an agent skill come with it.
+- **You decide what it may change.** Each command can be allowed, asked or denied.
 
-## What you get
-
-Ask your agent about files. It finds the right command with `files commands --json`, runs it, and answers
-from the result. A command it may not run stops with a clear refusal before anything reaches files.
-
-## Why files
-
-- `--dry-run` shows what a write would send, and sends nothing.
+It was part of memo until memo became `wcat`. On its first start it takes over memo's notes settings and folder
+state, see [Moving from memo](docs/configuration.md#moving-from-memo).
 
 ## Quick start
 
@@ -30,18 +26,23 @@ pnpm build
 node dist/bin/files.js doctor
 ```
 
-Once it is on npm: `npm install -g @wirecat/files-cli`, then `files doctor`. Every command that uses an account
-starts with a profile, a name you choose: `files personal config show`.
+Once it is on npm: `npm install -g @wirecat/files-cli`, then:
+
+```sh
+files folders add /path/to/notes
+files sync
+files search notes "budget"
+```
 
 ## Use it with your agent
 
 ```sh
-files personal mcp add claude-code
+files mcp add claude-code
 files skill install
 ```
 
-`files personal mcp check` shows the tools your agent gets. `mcp add` refuses a profile whose tools may write
-until you review its permissions and pass `--allow-writes`. `files personal mcp config` prints the setup for
+`files mcp check` shows the tools your agent gets. `mcp add` refuses tools that may write
+until you review its permissions and pass `--allow-writes`. `files mcp config` prints the setup for
 any other MCP client.
 
 ## What it can do
@@ -50,7 +51,7 @@ any other MCP client.
 
 ## Settings and permissions
 
-`files personal config show` prints the profile's settings. See [docs/configuration.md](docs/configuration.md).
+`files config show` prints the settings. See [docs/configuration.md](docs/configuration.md).
 
 ## Security
 

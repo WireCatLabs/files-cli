@@ -1,7 +1,7 @@
 {
   "name": "@wirecat/files-cli",
   "version": "0.0.0",
-  "description": "A new WireCat CLI, started from cli-template",
+  "description": "Notes folders, Obsidian vaults, PDFs and transcripts for your AI agents, in the local store",
   "license": "Apache-2.0",
   "author": "Viacheslav Ptsarev",
   "repository": {

@@ -1,6 +1,23 @@
 {
-  "comments list": "read",
-  "comments show": "read",
-  "comments create": "write",
-  "comments update": "write"
+  "notes show": "read",
+  "notes list": "read",
+  "notes add": "write",
+  "notes edit": "write",
+  "notes remove": "write",
+  "notes export": "write",
+  "folders add": "write",
+  "folders update": "write",
+  "folders remove": "write",
+  "folders list": "read",
+  "sources add": "read",
+  "sources preview": "read",
+  "sources show": "read",
+  "sources mentions": "read",
+  "sources remove": "write",
+  "sources suggest": "read",
+  "sources readers list": "read",
+  "sources readers set": "write",
+  "import": "write",
+  "sync": "read",
+  "search notes": "read"
 }

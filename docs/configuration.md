@@ -4,9 +4,9 @@ Settings live in one file, `config.json`, in the folder `files doctor` shows. Ea
 and `defaults` apply to every profile. This page lists how to see and change them.
 
 ```sh
-files personal config show
-files personal config set limit 50
-files personal config unset limit
+files config show
+files config set --defaults limit 50
+files config unset --defaults limit
 ```
 
 `config show` lists each setting and where it came from: the file, a variable or the default.
@@ -21,6 +21,36 @@ the permissions say.
 
 A command that fails is kept as a run, for `files runs list` and `runs show`. A command you add that does its work
 in `context.run` is kept when it succeeds too, unless `record` is `false` (then only failures) or it ran with
-`--no-record`. `comments` and `session status --check` do their work in a run, so `--record` keeps them. `record_input` decides whether a run
+`--no-record`. `record_input` decides whether a run
 keeps the words you typed; it is `true` unless you set it to `false`. Secrets are masked either way; see
 [Security](security.md).
+
+## Notes folders
+
+`defaults.notes` holds the folders `files folders add` gives an id, and how they are read:
+
+```json
+{
+  "defaults": {
+    "notes": {
+      "folders": [{ "id": "f-1", "path": "/home/me/notes", "format": "obsidian" }],
+      "ignore": ["Archive", "**/Private*"],
+      "embed": true,
+      "export": { "dir": "/home/me/notes/from-wirecat", "format": "markdown" }
+    }
+  }
+}
+```
+
+`ignore` leaves files and folders out of every sync. `embed: false` keeps the notes out of search by meaning.
+`export` is where `files notes export` writes the notes you wrote with `notes add`.
+
+`defaults.sources` holds the reader `files sources suggest` sends a source's text to, its `model`, and for Ollama
+the `base_url` on this computer. Only you choose them, with `files sources readers set`.
+
+## Moving from memo
+
+On its first start `files` copies the `notes` and `sources` settings from memo's config, the state of each notes
+folder and the old `people-notes.json`. It looks in `wcat`'s folders first, then in `cli-memo`'s. A setting
+`files` already has is kept. memo's files and your notes are not changed. A marker in the state folder records the
+move, so it runs once.

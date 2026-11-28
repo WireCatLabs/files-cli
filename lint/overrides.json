@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "rule": "unknown-verb",
+    "target": "sources suggest",
+    "reason": "WireCat Desktop's Add to memory panel runs files sources suggest to have the owner's chosen reader propose facts from a source; the vocabulary has extract, which reads text out, not a proposal the owner confirms. Add suggest as a verb there, then drop this.",
+    "owner": "@leemour",
+    "review_after": "2027-02-08"
+  },
+  {
+    "rule": "unknown-resource",
+    "target": "sources readers",
+    "reason": "WireCat Desktop's Settings lists and sets the reader that reads sources for facts (Claude Code, Codex, Ollama, an API key); the vocabulary has no noun for a model-backed reader. Add readers as a collection there, then drop this.",
+    "owner": "@leemour",
+    "review_after": "2027-02-08"
+  }
+]
