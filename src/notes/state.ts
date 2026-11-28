@@ -12,7 +12,7 @@ export interface FolderState {
   /** Where the text of a PDF, sheet or document came from inside it. */
   documents: Record<string, unknown>
   /** Files that could not be read, so an untouched one is still reported on the next run. */
-  notRead?: Record<string, { status: string; engine?: string }>
+  notRead?: Record<string, { status: string; engine?: string; reason?: string }>
   /** The format the text notes were last parsed in; absent in a state file older than it. */
   format?: string
 }

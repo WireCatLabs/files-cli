@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, renameSync, utimesSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, utimesSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { openStore } from "@wirecat/cli-core"
@@ -75,6 +75,47 @@ describe("document ingestion", () => {
         mine.ref,
       )
       expect(readFileSync(join(vault, "renamed.csv"), "utf8")).toBe("name,value\nBravo,200\n")
+    } finally {
+      await store.close()
+    }
+  })
+
+  it("reads a scanned PDF an earlier sync kept as not read once a scan reader is given, and saves its reading", async () => {
+    const root = mkdtempSync(join(tmpdir(), "files-scan-pdf-")),
+      vault = join(root, "vault")
+    const env = { ...process.env, FILES_STATE_DIR: join(root, "state") }
+    mkdirSync(vault)
+    writeFileSync(join(vault, "scan.pdf"), "%PDF-synthetic")
+    const load: LoadEngine = async () => ({
+      getDocumentProxy: async () => ({ numPages: 1, loadingTask: { destroy: async () => {} } }),
+      extractText: async () => ({ text: "" }),
+    })
+    const read = vi.fn(async (bytes: () => Promise<Uint8Array>, file: { name: string; mime: string }) => {
+      expect(file).toEqual({ name: "scan.pdf", mime: "application/pdf" })
+      expect(Buffer.from(await bytes()).toString()).toBe("%PDF-synthetic")
+      return "Scanned harbour lease"
+    })
+    const store = await openStore({ path: join(root, "store.db") })
+    try {
+      const made = await store.notes.addFolder({ name: "vault" })
+      const folder = { id: made.id, path: vault, format: "obsidian" as const }
+      expect((await importNotes(store, folder, { loadEngine: load, env })).notRead).toEqual([
+        { path: "scan.pdf", status: "needs-agent" },
+      ])
+      const scanned = await importNotes(store, folder, {
+        loadEngine: load,
+        env,
+        scans: { extractor: "ocr:test", read },
+      })
+      expect(scanned).toMatchObject({ notes: 1, changed: 1, ocr: { read: 1, notRead: 0 } })
+      expect(scanned.notRead).toBeUndefined()
+      const [note] = await folderNotes(store, folder.id)
+      expect(note?.text).toBe("Scanned harbour lease")
+      const [state] = readdirSync(join(root, "state", "folders"))
+      const saved = JSON.parse(readFileSync(join(root, "state", "folders", state as string), "utf8"))
+      expect(saved.documents["scan.pdf"]).toMatchObject({ extractor: "ocr:test" })
+      await importNotes(store, folder, { loadEngine: load, env, scans: { extractor: "ocr:test", read } })
+      expect(read).toHaveBeenCalledTimes(1)
     } finally {
       await store.close()
     }

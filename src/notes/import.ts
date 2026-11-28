@@ -1,13 +1,22 @@
 import { createHash } from "node:crypto"
 import { existsSync, statSync } from "node:fs"
 import { basename, extname, relative, sep } from "node:path"
-import { CliError } from "@wirecat/cli-base"
+import { CliError, isCliError } from "@wirecat/cli-base"
 import { type MessageStore, type Note, normalizeTag } from "@wirecat/cli-core"
-import { attachmentMaxBytes, extractText, importEngine, type LoadEngine, readWhole } from "@wirecat/cli-core/documents"
+import {
+  attachmentMaxBytes,
+  extractText,
+  importEngine,
+  type LoadEngine,
+  readWhole,
+  type ScanReader,
+  scanRetry,
+} from "@wirecat/cli-core/documents"
+import { MIMES } from "../sources/read.js"
 import type { BoundFolder } from "./bound.js"
 import { noteFileTime } from "./dates.js"
 import { dialectOf, type ParsedNote } from "./dialects/index.js"
-import { matcher, NOTE_EXTENSIONS, noteFiles, readMemoId } from "./files.js"
+import { isPicturePath, matcher, NOTE_EXTENSIONS, noteFiles, PICTURE_EXTENSIONS, readMemoId } from "./files.js"
 import { documentOf, fileLinks } from "./links.js"
 import { detectRenames } from "./renames.js"
 import { type FolderState, loadFolderState, saveFolderState } from "./state.js"
@@ -23,8 +32,27 @@ export interface NotesImport {
   renamed: number
   deleted: number
   deletionsSkipped?: string
-  notRead?: { path: string; status: string; engine?: string }[]
+  notRead?: NotRead[]
   truncated?: string[]
+  /** Scans and pictures this run gave to OCR; absent when none needed it. */
+  ocr?: {
+    /** Read by OCR this run. */
+    read: number
+    /** Scans and pictures in `notRead` that OCR did not read, this run or before. */
+    notRead: number
+    /** Pictures left out because no OCR engine can read them now; they are read once one can. */
+    picturesWaiting?: number
+    /** Why nothing could be read by OCR this run, once for the folder, not once per file. */
+    unavailable?: string
+  }
+}
+
+export interface NotRead {
+  path: string
+  status: string
+  engine?: string
+  /** In words, for a scan or a picture OCR did not read. */
+  reason?: string
 }
 
 const MAX_TEXT = 200_000
@@ -77,12 +105,15 @@ export const importNotes = async (
     skip = [],
     env = process.env,
     loadEngine = importEngine,
+    scans,
     onFile = () => {},
   }: {
     ignore?: string[]
     skip?: string[]
     env?: NodeJS.ProcessEnv
     loadEngine?: LoadEngine
+    /** Reads scans and pictures; absent when `read_scans` is off. */
+    scans?: ScanReader
     /** Files done so far, of how many the folder has; a changed file counts once its text is stored. */
     onFile?: (done: number, total: number) => void
   } = {},
@@ -106,21 +137,37 @@ export const importNotes = async (
   const unreadable: string[] = []
   const read: { id: string; path: string; bytes: Buffer; hash: string }[] = []
   const mtimes = new Map<string, number>()
-  const notReadAs = (path: string, status: string, engine?: string) => {
-    const entry = { status, ...(engine === undefined ? {} : { engine }) }
+  const notReadAs = (path: string, status: string, engine?: string, reason?: string) => {
+    const entry = { status, ...(engine === undefined ? {} : { engine }), ...(reason === undefined ? {} : { reason }) }
     notRead.push({ path, ...entry })
     notReadNow[path] = entry
     unreadable.push(path)
   }
 
-  const files = noteFiles(folder.path, ignore, NOTE_EXTENSIONS, { skipExported: false })
+  const reads = scans?.extractor !== undefined
+  const ocr = { read: 0, picturesWaiting: 0 }
+  const scanned = (id: string) => isPicturePath(id) || extname(id).toLowerCase() === ".pdf"
+  // A scan kept as not read is read again once an engine can: tesseract installed, or another engine chosen.
+  const retried = (id: string, entry: { status: string; reason?: string } | undefined) =>
+    reads &&
+    entry?.status === "needs-agent" &&
+    scanned(id) &&
+    (entry.reason === undefined || scanRetry(scans, entry.reason))
+  const extensions = scans ? [...NOTE_EXTENSIONS, ...PICTURE_EXTENSIONS] : NOTE_EXTENSIONS
+  const files = noteFiles(folder.path, ignore, extensions, { skipExported: false })
   onFile(0, files.length)
   for (const [index, path] of files.entries()) {
     if (index > 0) onFile(index - read.length, files.length)
     const id = inside(folder.path, path)
     const previous = before?.files[id]
     const wasNotRead = before?.notRead?.[id]
-    if (skipped(id)) {
+    // Without an engine a picture is only counted: thousands pasted into a vault would each be listed as not read.
+    const waiting = !reads && isPicturePath(id)
+    if (waiting && !stored.has(id)) {
+      ocr.picturesWaiting++
+      continue
+    }
+    if (skipped(id) || waiting) {
       held.add(id)
       if (previous !== undefined) after.files[id] = previous
       if (wasNotRead) notReadNow[id] = wasNotRead
@@ -134,10 +181,13 @@ export const importNotes = async (
     // unstored file an older state file did not mark as not read.
     const settled =
       stored.has(id) ||
-      (wasNotRead !== undefined && wasNotRead.status !== "engine-missing" && wasNotRead.status !== "too-large")
+      (wasNotRead !== undefined &&
+        wasNotRead.status !== "engine-missing" &&
+        wasNotRead.status !== "too-large" &&
+        !retried(id, wasNotRead))
     if (exported || (previous?.startsWith(stamp) && settled && !reparse(id))) {
       after.files[id] = previous as string
-      if (wasNotRead) notReadAs(id, wasNotRead.status, wasNotRead.engine)
+      if (wasNotRead) notReadAs(id, wasNotRead.status, wasNotRead.engine, wasNotRead.reason)
       continue
     }
     if (stat.size > attachmentMaxBytes()) {
@@ -182,7 +232,20 @@ export const importNotes = async (
   for (const [index, { id, path, bytes, hash }] of read.entries()) {
     onFile(files.length - read.length + index, files.length)
     if (stored.get(id)?.contentHash === hash && !reparse(id)) continue
-    const extraction = await extractText(bytes, { kind: "file", name: basename(path), mime: null, path }, loadEngine)
+    const found = await extractText(bytes, { kind: "file", name: basename(path), mime: null, path }, loadEngine)
+    let extraction = found
+    if (found.status === "needs-agent" && scans && scanned(id)) {
+      const mime = MIMES[extname(id).toLowerCase()] ?? "application/octet-stream"
+      try {
+        const text = await scans.read(async () => bytes, { name: basename(path), mime })
+        extraction = { status: "extracted", text, extractor: scans.extractor ?? "ocr" }
+        ocr.read++
+      } catch (error) {
+        if (!isCliError(error) || error.code !== "validation_error") throw error
+        notReadAs(id, "needs-agent", undefined, error.message)
+        continue
+      }
+    }
     if (extraction.status !== "extracted") {
       notReadAs(id, extraction.status, "engine" in extraction ? extraction.engine : undefined)
       continue
@@ -263,6 +326,7 @@ export const importNotes = async (
   const heldBack = [...held].some((id) => reparse(id) && stored.has(id))
   saveFolderState(env, folder.id, { ...after, format: heldBack ? before?.format : folder.format })
 
+  const scansNotRead = notRead.filter(({ reason }) => reason !== undefined).length
   return {
     folder: folder.path,
     folderId: folder.id,
@@ -273,5 +337,24 @@ export const importNotes = async (
     ...(notRead.length ? { notRead } : {}),
     ...(truncated.length ? { truncated } : {}),
     ...(deletionsSkipped === undefined ? {} : { deletionsSkipped }),
+    ...(ocr.read + scansNotRead + ocr.picturesWaiting > 0
+      ? {
+          ocr: {
+            read: ocr.read,
+            notRead: scansNotRead,
+            ...(ocr.picturesWaiting ? { picturesWaiting: ocr.picturesWaiting } : {}),
+            ...(!reads && scans ? { unavailable: await unavailable(scans) } : {}),
+          },
+        }
+      : {}),
   }
 }
+
+/** The reason a reader with no engine gives every file; it refuses before it reads a byte. */
+const unavailable = (scans: ScanReader): Promise<string> =>
+  scans
+    .read(async () => new Uint8Array(), { name: "picture.png", mime: "image/png" })
+    .then(
+      () => "",
+      (error: unknown) => (error instanceof Error ? error.message : String(error)),
+    )

@@ -45,6 +45,10 @@ keeps the words you typed; it is `true` unless you set it to `false`. Secrets ar
 `ignore` leaves files and folders out of every sync. `embed: false` keeps the notes out of search by meaning.
 `export` is where `files notes export` writes the notes you wrote with `notes add`.
 
+`read_scans` chooses who reads the text of scans and pictures in the notes folders: `local` (the default, the
+`tesseract` program on this computer), `anthropic`, `openai` or `off`. See
+[Scans and pictures](notes.md#scans-and-pictures).
+
 `defaults.sources` holds the reader `files sources suggest` sends a source's text to, its `model`, and for Ollama
 the `base_url` on this computer. Only you choose them, with `files sources readers set`.
 

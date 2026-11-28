@@ -14,11 +14,20 @@ export const NOTE_EXTENSIONS = [
   ".ods",
   ".pptx",
   ".epub",
+  ".odp",
   ".doc",
+  ".rtf",
+  // cli-core has no reader for it: listed so the sync names it as not read instead of passing it over.
   ".xls",
   ".html",
   ".htm",
 ]
+
+/** Pictures OCR reads, as cli-core's scan reader takes them; a picture is a note only when OCR finds text in it. */
+export const PICTURE_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp"]
+
+export const isPicturePath = (path: string): boolean =>
+  PICTURE_EXTENSIONS.some((extension) => path.toLowerCase().endsWith(extension))
 
 const MEMO_ID = /^---\r?\n(?:[^\n]*\n)*?memo-id:[ \t]*["']?([^"'\s]+)/
 const HEAD = 1024

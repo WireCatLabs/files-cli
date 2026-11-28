@@ -54,7 +54,7 @@ export type ImageReader = () =>
   | Exclude<ReturnType<typeof aiImageReader>, { refused: unknown }>
   | { refused: ImageRefusal }
 
-const MIMES: Record<string, string> = {
+export const MIMES: Record<string, string> = {
   ".md": "text/markdown",
   ".markdown": "text/markdown",
   ".txt": "text/plain",
@@ -70,6 +70,7 @@ const MIMES: Record<string, string> = {
   ".xls": "application/vnd.ms-excel",
   ".odt": "application/vnd.oasis.opendocument.text",
   ".ods": "application/vnd.oasis.opendocument.spreadsheet",
+  ".odp": "application/vnd.oasis.opendocument.presentation",
   ".epub": "application/epub+zip",
   ".rtf": "application/rtf",
   ".vtt": "text/vtt",

@@ -1,7 +1,7 @@
 # files: your notes folders and documents for AI agents
 
 The WireCat CLI for the files on your computer: folders of Markdown notes, Obsidian vaults, PDF and Word documents,
-transcripts and recordings. It brings them into the shared local store, so your agent finds them and `wcat` reads them
+spreadsheets, scans and pictures read by OCR, transcripts and recordings. It brings them into the shared local store, so your agent finds them and `wcat` reads them
 next to your messages and mail. Nothing leaves your computer, and your note files are only read.
 
 <p align="center">
@@ -11,7 +11,7 @@ next to your messages and mail. Nothing leaves your computer, and your note file
 </p>
 
 - **Notes folders stay in sync.** `files folders add <path>` once, then `files sync` reads only what changed.
-- **Search by words and by meaning.** `files search notes "budget"` finds notes, PDFs and transcripts.
+- **Search by words and by meaning.** `files search notes "budget"` finds notes, PDFs, sheets, scans and transcripts.
 - **Your agent gets the same commands as tools.** An MCP server and an agent skill come with it.
 - **You decide what it may change.** Each command can be allowed, asked or denied.
 

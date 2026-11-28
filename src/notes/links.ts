@@ -2,6 +2,7 @@ import { posix } from "node:path"
 import type { LinkInput, Note } from "@wirecat/cli-core"
 import { isReference } from "./dialects/common.js"
 import type { NoteLink } from "./dialects/index.js"
+import { NOTE_EXTENSIONS, PICTURE_EXTENSIONS } from "./files.js"
 
 /** A stored file note as links see it: where it is and every name it answers to. */
 export interface FolderDocument {
@@ -11,7 +12,11 @@ export interface FolderDocument {
 }
 
 const fold = (value: string) => value.normalize("NFC").toLocaleLowerCase("en")
-const stem = (path: string) => path.replace(/\.(md|markdown|txt|csv|tsv|pdf|docx|xlsx)$/i, "")
+const STEM = new RegExp(
+  `\\.(${[...NOTE_EXTENSIONS, ...PICTURE_EXTENSIONS].map((ext) => ext.slice(1)).join("|")})$`,
+  "i",
+)
+const stem = (path: string) => path.replace(STEM, "")
 
 const aliasesOf = (frontMatter: unknown): string[] => {
   const value =

@@ -1,4 +1,5 @@
 import { isCliError } from "@wirecat/cli-base"
+import { NOTE_EXTENSIONS } from "../notes/files.js"
 import { readFile } from "../sources/read.js"
 import type { Hearing } from "./audio.js"
 import {
@@ -14,8 +15,16 @@ import {
 
 export const RECORDS_FILES = new Set([".json", ".jsonl"])
 
-/** Read by `sources add`'s own readers; an image is never among them, so nothing is sent to a model. */
-const DOCUMENT_EXTENSIONS: Readonly<Record<string, string>> = { ".pdf": "pdf", ".docx": "docx" }
+/**
+ * Read on this computer by the readers of a notes folder, less what `TEXT_EXTENSIONS` reads and `.xls`, which no
+ * reader takes; an image is never among them, so nothing is sent to a model.
+ */
+const DOCUMENT_EXTENSIONS: Readonly<Record<string, string>> = Object.fromEntries(
+  NOTE_EXTENSIONS.filter((extension) => !TEXT_EXTENSIONS[extension] && extension !== ".xls").map((extension) => [
+    extension,
+    extension.slice(1),
+  ]),
+)
 
 const TRANSCRIPT_EXTENSIONS: Readonly<Record<string, string>> = { ".vtt": "vtt", ".srt": "srt" }
 
@@ -23,7 +32,7 @@ export type Refused = { refused: string }
 
 export type Reader = (file: FoundFile) => Promise<ReadDocument | Refused>
 
-/** A PDF or Word file through files' document readers, which run on this computer. */
+/** A document, sheet or web page through files' document readers, which run on this computer. */
 const readDocument: Reader = async (file) => {
   try {
     const read = await readFile(file.path, { maxChars: TEXT_CHARS })
