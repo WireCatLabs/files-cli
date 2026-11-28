@@ -5,6 +5,7 @@ import { CliError, isCliError } from "@wirecat/cli-base"
 import { type MessageStore, type Note, normalizeTag } from "@wirecat/cli-core"
 import {
   attachmentMaxBytes,
+  type Extraction,
   extractText,
   importEngine,
   type LoadEngine,
@@ -135,7 +136,8 @@ export const importNotes = async (
   const notRead: NonNullable<NotesImport["notRead"]> = []
   const truncated: string[] = []
   const unreadable: string[] = []
-  const read: { id: string; path: string; bytes: Buffer; hash: string }[] = []
+  /** `bytes` is null for a picture: read again when OCR needs it, so a vault of pictures is not held in memory. */
+  const read: { id: string; path: string; bytes: Buffer | null; hash: string }[] = []
   const mtimes = new Map<string, number>()
   const notReadAs = (path: string, status: string, engine?: string, reason?: string) => {
     const entry = { status, ...(engine === undefined ? {} : { engine }), ...(reason === undefined ? {} : { reason }) }
@@ -145,6 +147,9 @@ export const importNotes = async (
   }
 
   const reads = scans?.extractor !== undefined
+  // What this reader answers every scan PDF when it cannot read any, such as with @napi-rs/canvas missing: such a scan
+  // is not read again on each sync only to be told the same.
+  const refused = reads ? await refusal(scans, { name: "probe.pdf", mime: "application/pdf" }) : undefined
   const ocr = { read: 0, picturesWaiting: 0 }
   const scanned = (id: string) => isPicturePath(id) || extname(id).toLowerCase() === ".pdf"
   // A scan kept as not read is read again once an engine can: tesseract installed, or another engine chosen.
@@ -152,19 +157,19 @@ export const importNotes = async (
     reads &&
     entry?.status === "needs-agent" &&
     scanned(id) &&
-    (entry.reason === undefined || scanRetry(scans, entry.reason))
-  const extensions = scans ? [...NOTE_EXTENSIONS, ...PICTURE_EXTENSIONS] : NOTE_EXTENSIONS
-  const files = noteFiles(folder.path, ignore, extensions, { skipExported: false })
+    (entry.reason === undefined || (entry.reason !== refused && scanRetry(scans, entry.reason)))
+  const files = noteFiles(folder.path, ignore, [...NOTE_EXTENSIONS, ...PICTURE_EXTENSIONS], { skipExported: false })
   onFile(0, files.length)
   for (const [index, path] of files.entries()) {
     if (index > 0) onFile(index - read.length, files.length)
     const id = inside(folder.path, path)
     const previous = before?.files[id]
     const wasNotRead = before?.notRead?.[id]
-    // Without an engine a picture is only counted: thousands pasted into a vault would each be listed as not read.
+    // Without an engine a picture is only counted: thousands pasted into a vault would each be listed as not read. One
+    // read before is kept, so turning OCR off does not trip the guard against mass deletion.
     const waiting = !reads && isPicturePath(id)
     if (waiting && !stored.has(id)) {
-      ocr.picturesWaiting++
+      if (scans) ocr.picturesWaiting++
       continue
     }
     if (skipped(id) || waiting) {
@@ -203,7 +208,7 @@ export const importNotes = async (
     const bytes = await readWhole(path)
     const hash = createHash("sha256").update(bytes).digest("hex")
     after.files[id] = `${stamp}${hash}`
-    read.push({ id, path, bytes, hash })
+    read.push({ id, path, bytes: isPicturePath(id) ? null : bytes, hash })
   }
 
   const listed = new Set([
@@ -232,12 +237,14 @@ export const importNotes = async (
   for (const [index, { id, path, bytes, hash }] of read.entries()) {
     onFile(files.length - read.length + index, files.length)
     if (stored.get(id)?.contentHash === hash && !reparse(id)) continue
-    const found = await extractText(bytes, { kind: "file", name: basename(path), mime: null, path }, loadEngine)
-    let extraction = found
-    if (found.status === "needs-agent" && scans && scanned(id)) {
+    let extraction: Extraction =
+      bytes === null
+        ? { status: "needs-agent" }
+        : await extractText(bytes, { kind: "file", name: basename(path), mime: null, path }, loadEngine)
+    if (extraction.status === "needs-agent" && scans && scanned(id)) {
       const mime = MIMES[extname(id).toLowerCase()] ?? "application/octet-stream"
       try {
-        const text = await scans.read(async () => bytes, { name: basename(path), mime })
+        const text = await scans.read(async () => bytes ?? (await readWhole(path)), { name: basename(path), mime })
         extraction = { status: "extracted", text, extractor: scans.extractor ?? "ocr" }
         ocr.read++
       } catch (error) {
@@ -343,17 +350,17 @@ export const importNotes = async (
             read: ocr.read,
             notRead: scansNotRead,
             ...(ocr.picturesWaiting ? { picturesWaiting: ocr.picturesWaiting } : {}),
-            ...(!reads && scans ? { unavailable: await unavailable(scans) } : {}),
+            ...(!reads && scans ? { unavailable: await refusal(scans, { name: "probe.png", mime: "image/png" }) } : {}),
           },
         }
       : {}),
   }
 }
 
-/** The reason a reader with no engine gives every file; it refuses before it reads a byte. */
-const unavailable = (scans: ScanReader): Promise<string> =>
+/** The reason a reader that cannot read this kind of file gives each one; it refuses before it reads a byte. */
+const refusal = (scans: ScanReader, file: { name: string; mime: string }): Promise<string> =>
   scans
-    .read(async () => new Uint8Array(), { name: "picture.png", mime: "image/png" })
+    .read(async () => new Uint8Array(), file)
     .then(
       () => "",
       (error: unknown) => (error instanceof Error ? error.message : String(error)),

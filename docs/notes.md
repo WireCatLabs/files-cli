@@ -137,7 +137,7 @@ a picture. The `read_scans` setting chooses who reads them:
 |---|---|
 | `local` (the default) | The `tesseract` program on this computer, in Russian and English. Nothing leaves the computer |
 | `anthropic`, `openai` | The AI model you chose with `wcat models ai set`, at that provider's own address, once you allow it pictures (`--images`) |
-| `off` | No one: scans stay not read, and pictures are not looked at |
+| `off` | No one: scans stay not read, and new pictures are not looked at. Notes read from pictures before stay |
 
 ```sh
 files config set --defaults read_scans off
@@ -147,7 +147,7 @@ A picture becomes a note only when OCR finds text in it. A picture with no text,
 stays in `not_read` with its reason, so `files notes list` does not fill with empty notes. It is not read again until
 the file changes or another engine is chosen.
 
-Until tesseract is installed, scans stay not read and pictures are only counted. The report says so once:
+Until tesseract is installed, scans stay not read and new pictures are only counted. The report says so once:
 
 ```text
 notes /home/you/Notes: 41 notes, 0 changed, 0 moved, 0 gone, 1 not read
