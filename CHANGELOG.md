@@ -2,7 +2,7 @@
 
 Notable changes to `@wirecat/files-cli`. One section per version, newest first.
 
-## Unreleased
+## 0.1.0 — 28.11.2026
 
 ### Added
 
@@ -16,3 +16,8 @@ Notable changes to `@wirecat/files-cli`. One section per version, newest first.
 - The readers `openai` and `anthropic` of `sources suggest` read the shared `models ai` key (service `WireCat`), not
   memo's own `embeddings:<provider>` entry.
 - The reader's bot is `files-reader`, and a records import's batch id starts with `files-import-`.
+
+### Fixed
+
+- files no longer carries its own copy of cli-core: built on @wirecat/cli-core 3.0.0 and @wirecat/cli-base 2.1.0,
+  needed for WireCat store version 79.
