@@ -1,8 +1,11 @@
-import { shownOf } from "@wirecat/cli-core/cli"
-import type { NotesFound as NotesSearch } from "@wirecat/cli-core/services"
+import { type NotesFound as NotesSearch, shownOf } from "@wirecat/cli-core"
 
-export type { FoundNote as NoteHit, LinkedRecord, NotesFound as NotesSearch } from "@wirecat/cli-core/services"
-export { searchNotes } from "@wirecat/cli-core/services"
+export {
+  type FoundNote as NoteHit,
+  type LinkedRecord,
+  type NotesFound as NotesSearch,
+  searchNotes,
+} from "@wirecat/cli-core"
 
 export const searchText = (result: NotesSearch, offset = 0): string =>
   [

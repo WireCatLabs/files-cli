@@ -1,5 +1,5 @@
 import { CliError, isCliError } from "@wirecat/cli-base"
-import { modelGateway } from "@wirecat/cli-core/models"
+import { modelGateway } from "@wirecat/cli-core"
 import { type KeyProvider, providerKeys } from "./keys.js"
 import type { Reader } from "./types.js"
 

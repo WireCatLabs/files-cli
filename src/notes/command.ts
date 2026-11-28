@@ -2,10 +2,16 @@ import { readFileSync } from "node:fs"
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
-import { LOCAL_READ, LOCAL_WRITE, queryTerms, termField, withQuery } from "@wirecat/cli-core/cli"
-import { contextEvidenceFingerprint } from "@wirecat/cli-core/services"
-import type { MessageStore } from "@wirecat/cli-core/store"
-import type { Note } from "@wirecat/cli-core/store/areas"
+import {
+  contextEvidenceFingerprint,
+  LOCAL_READ,
+  LOCAL_WRITE,
+  type MessageStore,
+  type Note,
+  queryTerms,
+  termField,
+  withQuery,
+} from "@wirecat/cli-core"
 import { type Command, InvalidArgumentError } from "commander"
 import { answers, itemAnswer, listAnswer, withStore } from "../answer.js"
 import { isMcpRun } from "../author.js"

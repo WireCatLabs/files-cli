@@ -1,4 +1,4 @@
-import { answerSchema } from "@wirecat/cli-core/cli"
+import { answerSchema } from "@wirecat/cli-core"
 import * as v from "valibot"
 
 /** A command's `--json`, checked against the standard envelope. */

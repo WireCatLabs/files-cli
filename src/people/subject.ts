@@ -1,5 +1,4 @@
-import { formatReference, looksLikeReference } from "@wirecat/cli-core"
-import type { MessageStore, PersonRecord } from "@wirecat/cli-core/store"
+import { formatReference, looksLikeReference, type MessageStore, type PersonRecord } from "@wirecat/cli-core"
 import { identityOf } from "./identity.js"
 import { withOwner } from "./owner.js"
 

@@ -1,6 +1,6 @@
 import { Readable } from "node:stream"
 import type { KeyringStore } from "@wirecat/cli-base"
-import { modelCatalogueCommand } from "@wirecat/cli-core/cli"
+import { modelCatalogueCommand } from "@wirecat/cli-core"
 import { Command } from "commander"
 import { APP } from "../app.js"
 

@@ -1,5 +1,5 @@
 import { CliError, errorObjectOf, type FailureContext } from "@wirecat/cli-base"
-import { failureContext, storeDamaged } from "@wirecat/cli-core/cli"
+import { failureContext, storeDamaged } from "@wirecat/cli-core"
 import { CommanderError } from "commander"
 import { ValiError } from "valibot"
 import { APP } from "./app.js"

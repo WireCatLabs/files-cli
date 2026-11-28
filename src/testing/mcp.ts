@@ -1,4 +1,4 @@
-import type { AgentRun } from "@wirecat/cli-core/cli"
+import type { AgentRun } from "@wirecat/cli-core"
 
 /** The agent a test names in AI_AGENT to stand for a command an MCP server runs for an agent. */
 export const MCP_AGENT = "files-mcp-test"

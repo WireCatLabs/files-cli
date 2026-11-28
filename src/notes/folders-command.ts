@@ -3,8 +3,15 @@ import { basename, resolve } from "node:path"
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
-import { grantsAuthority, LOCAL_READ, LOCAL_WRITE, notLocalPaths, queryTerms, withQuery } from "@wirecat/cli-core/cli"
-import type { MessageStore } from "@wirecat/cli-core/store"
+import {
+  grantsAuthority,
+  LOCAL_READ,
+  LOCAL_WRITE,
+  type MessageStore,
+  notLocalPaths,
+  queryTerms,
+  withQuery,
+} from "@wirecat/cli-core"
 import { type Command, InvalidArgumentError } from "commander"
 import { answers, itemAnswer, wholeList, withStore } from "../answer.js"
 import { loadConfig, updateConfig } from "../config.js"

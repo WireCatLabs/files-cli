@@ -1,6 +1,6 @@
 import { join } from "node:path"
 import { CliError } from "@wirecat/cli-base"
-import { releaseLock, takeLock } from "@wirecat/cli-core/background"
+import { releaseLock, takeLock } from "@wirecat/cli-core"
 import { filesPaths } from "../paths.js"
 
 /** Runs one sync at a time: `files sync` by hand and from the timer share this lock. */

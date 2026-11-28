@@ -1,5 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import type { MessageStore } from "@wirecat/cli-core/store"
+import type { MessageStore } from "@wirecat/cli-core"
 
 /**
  * `person:me` as the owner's `person:<uid>`; any other reference as written. The store always holds an owner row; it is

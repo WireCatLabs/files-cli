@@ -1,5 +1,4 @@
-import type { MessageStore } from "@wirecat/cli-core/store"
-import type { Note } from "@wirecat/cli-core/store/areas"
+import type { MessageStore, Note } from "@wirecat/cli-core"
 
 export interface NamedInSource {
   ref: string

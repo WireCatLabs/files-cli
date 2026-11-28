@@ -2,12 +2,13 @@ import { CliError, configFilePath, resolvePaths, saveConfigFile } from "@wirecat
 import {
   type Configuration,
   commandPermissions,
+  DEFAULT_DECISION_POLICY,
+  type DecisionPolicy,
   issueMessage,
+  onThisComputer,
   readConfigFile,
   settingsFor,
-} from "@wirecat/cli-core/cli"
-import { onThisComputer } from "@wirecat/cli-core/models"
-import { DEFAULT_DECISION_POLICY, type DecisionPolicy } from "@wirecat/cli-core/store"
+} from "@wirecat/cli-core"
 import * as v from "valibot"
 import { IDENTITY } from "./identity.js"
 import { DIALECTS } from "./notes/dialects/index.js"

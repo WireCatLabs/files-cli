@@ -1,5 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import type { MessageStore } from "@wirecat/cli-core/store"
+import type { MessageStore } from "@wirecat/cli-core"
 
 const BARE = /^\d+$/
 
