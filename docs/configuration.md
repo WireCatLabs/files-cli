@@ -54,5 +54,6 @@ On its first start `files` copies the `notes` and `sources` settings from memo's
 folder and the old `people-notes.json`. It looks in `wcat`'s folders first, then in `cli-memo`'s. It also copies the
 OpenAI or Anthropic key memo's sync enriched your notes with, from memo's keyring entry into the one `files` reads.
 A setting or key `files` already has is kept. memo's files, its keyring entries and your notes are not changed. A
-marker in the state folder records the move, so it runs once. When the keyring does not answer, a later start copies
+marker in the state folder records the move, so it runs once. Only an installed `files` (npm, pnpm or bun) moves
+anything: a build run from a source checkout never does. When the keyring does not answer, a later start copies
 the keys.

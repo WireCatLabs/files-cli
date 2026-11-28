@@ -24,7 +24,7 @@ import { declareOwnAnswers } from "./entities.js"
 import { IDENTITY, PACKAGE, SKILL } from "./identity.js"
 import type { Hear } from "./import/audio.js"
 import { importCommand } from "./import/command.js"
-import { migrateFromMemo } from "./migrate.js"
+import { isInstalledCopy, migrateFromMemo } from "./migrate.js"
 import { notesCommand } from "./notes/command.js"
 import { foldersCommand } from "./notes/folders-command.js"
 import { searchCommand } from "./search.js"
@@ -119,6 +119,7 @@ export const definition = (options: FilesEnvironment = {}): ProgramDefinition =>
   ],
   configure: (program) => provideTerminal(program, options.terminal),
   prepare: (_program, environment) => {
+    if (!isInstalledCopy(process.argv[1])) return
     migrateFromMemo(options.env ?? process.env, options.keyring ?? (environment.keyring as KeyringStore | undefined))
   },
 })

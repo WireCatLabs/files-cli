@@ -99,6 +99,10 @@ export const declareOwnAnswers = (command: Command): void => {
   const entity = metaOf(command).output?.entity
   const fields = entity === undefined ? undefined : OWN_FIELDS[entity]
   if (entity !== undefined && fields !== undefined && answerFields(command) === undefined)
-    answerEntity(command, entity, v.object(Object.fromEntries(fields.map((field) => [field, v.unknown()]))))
+    answerEntity(
+      command,
+      entity,
+      v.strictObject(Object.fromEntries(fields.map((field) => [field, v.optional(v.unknown())]))),
+    )
   for (const child of command.commands) declareOwnAnswers(child)
 }

@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import {
   Credentials,
@@ -8,6 +8,7 @@ import {
   resolvePaths,
   saveConfigFile,
 } from "@wirecat/cli-base"
+import { installerOf } from "@wirecat/cli-base/update"
 import { configPath } from "./config.js"
 import { IDENTITY } from "./identity.js"
 import { filesPaths } from "./paths.js"
@@ -197,4 +198,18 @@ export const migrateFromMemo = (env: NodeJS.ProcessEnv, keyring?: KeyringStore):
     : { from: null, config: [], folders: 0, maps: [], keys: keys ?? [] }
   writeMarker(marker, done, keys === undefined)
   return done
+}
+
+/**
+ * Only an installed files moves memo's data. A build in a checkout runs under dev scripts and agents, often with the
+ * owner's real home, and must never copy or rewrite the owner's live memo data.
+ */
+export const isInstalledCopy = (script: string | undefined): boolean => {
+  if (!script) return false
+  try {
+    const installer = installerOf(realpathSync(script))
+    return installer !== "checkout" && installer !== "unknown"
+  } catch {
+    return false
+  }
 }

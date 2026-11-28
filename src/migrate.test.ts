@@ -3,7 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { brokenKeyring, memoryKeyring } from "@wirecat/cli-base"
 import { expect, it } from "vitest"
-import { migrateFromMemo, renamedMarks } from "./migrate.js"
+import { isInstalledCopy, migrateFromMemo, renamedMarks } from "./migrate.js"
 
 const write = (path: string, value: unknown) => {
   mkdirSync(join(path, ".."), { recursive: true })
@@ -153,4 +153,21 @@ it("tries only the keys again when the keyring did not answer", () => {
 it("asks no keyring when memo was never here", () => {
   const { env } = places()
   expect(migrateFromMemo(env, brokenKeyring())).toMatchObject({ from: null, keys: [] })
+})
+
+it("moves memo's data only from an installed files, never from a build in a checkout", () => {
+  const root = mkdtempSync(join(tmpdir(), "files-installed-"))
+  const at = (path: string) => {
+    mkdirSync(join(root, path, ".."), { recursive: true })
+    writeFileSync(join(root, path), "")
+    return join(root, path)
+  }
+  expect(isInstalledCopy(at("lib/node_modules/@wirecat/files-cli/dist/bin/files.js"))).toBe(true)
+  expect(isInstalledCopy(at("pnpm/global/5/.pnpm/@wirecat+files-cli@1.0.0/node_modules/x/dist/bin/files.js"))).toBe(
+    true,
+  )
+  expect(isInstalledCopy(at("files-cli/dist/bin/files.js"))).toBe(false)
+  expect(isInstalledCopy(at("files-cli/bin/files.js"))).toBe(false)
+  expect(isInstalledCopy(join(root, "missing.js"))).toBe(false)
+  expect(isInstalledCopy(undefined)).toBe(false)
 })
