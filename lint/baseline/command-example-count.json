@@ -1,0 +1,22 @@
+[
+  "folders add",
+  "folders list",
+  "folders update",
+  "import",
+  "notes add",
+  "notes edit",
+  "notes export",
+  "notes list",
+  "notes remove",
+  "notes show",
+  "search notes",
+  "sources add",
+  "sources mentions",
+  "sources preview",
+  "sources readers list",
+  "sources readers set",
+  "sources remove",
+  "sources show",
+  "sources suggest",
+  "sync"
+]

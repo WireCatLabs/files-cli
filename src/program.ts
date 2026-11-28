@@ -1,5 +1,5 @@
 import { join } from "node:path"
-import { resolvePaths } from "@wirecat/cli-base"
+import { type KeyringStore, processStreams, resolvePaths, type Streams } from "@wirecat/cli-base"
 import {
   appDoctorCommand,
   appMcpCommand,
@@ -15,12 +15,22 @@ import {
   skillCommand,
   upgradeCommand,
 } from "@wirecat/cli-core/cli"
+import type { FetchPageOptions } from "@wirecat/cli-core/documents"
 import { appUpdate } from "@wirecat/cli-core/update"
-import type { Command } from "commander"
-import { commentsCommand } from "./commands/comments.js"
-import { sessionCommand } from "./commands/session.js"
+import { Command } from "commander"
+import { trackAnswers } from "./answer.js"
 import { configuration } from "./config.js"
-import { IDENTITY, PACKAGE, SERVICE, SKILL } from "./identity.js"
+import { declareOwnAnswers } from "./entities.js"
+import { IDENTITY, PACKAGE, SKILL } from "./identity.js"
+import type { Hear } from "./import/audio.js"
+import { importCommand } from "./import/command.js"
+import { isInstalledCopy, migrateFromMemo } from "./migrate.js"
+import { notesCommand } from "./notes/command.js"
+import { foldersCommand } from "./notes/folders-command.js"
+import { searchCommand } from "./search.js"
+import { sourcesCommand } from "./sources/command.js"
+import { syncCommand } from "./sync.js"
+import { provideTerminal, type Terminal } from "./terminal.js"
 
 const update = appUpdate({
   packageName: PACKAGE,
@@ -36,23 +46,65 @@ const update = appUpdate({
 
 const mcpCommand = () =>
   appMcpCommand(IDENTITY, configuration, {
-    name: SERVICE,
-    // SAMPLE: name the kinds of text other people wrote that your answers carry (WC-MCP-11).
-    untrusted: ["comment text", "author names"],
-    permissionExample: "comments.create=deny",
+    name: "notes folders",
+    untrusted: ["note text", "document text", "transcripts", "file names"],
+    permissionExample: "notes.add=deny",
     skill: SKILL,
   })
 
-export const definition = (): ProgramDefinition => ({
+/** What a test hands `run()` beside cli-core's own, in place of this computer's terminal, network and speech model. */
+export interface FilesEnvironment extends RunOptions {
+  terminal?: Terminal
+  fetchPage?: FetchPageOptions
+  readerFetch?: typeof fetch
+  hear?: Hear
+}
+
+/**
+ * The file commands are built for one run, with that run's streams, environment and keyring: they read them when they
+ * act, not from cli-core's context.
+ */
+const fileCommands = (options: FilesEnvironment): Command[] => {
+  const streams: Streams = options.streams ?? processStreams
+  const env = options.env ?? process.env
+  const keyring: KeyringStore | undefined = options.keyring
+  const root = new Command(IDENTITY.command)
+  notesCommand(root, streams, env)
+  foldersCommand(root, streams, env)
+  sourcesCommand(root, streams, env, {
+    ...(options.fetchPage ? { fetch: options.fetchPage } : {}),
+    readers: { ...(options.readerFetch ? { fetch: options.readerFetch } : {}), ...(keyring ? { keyring } : {}) },
+  })
+  importCommand(root, streams, env, options.hear ? { hear: options.hear } : {})
+  syncCommand(root, streams, env, keyring)
+  searchCommand(root, streams, env)
+  trackAnswers(root)
+  declareOwnAnswers(root)
+  return [...root.commands]
+}
+
+export const definition = (options: FilesEnvironment = {}): ProgramDefinition => ({
   app: IDENTITY,
-  // The daily "a newer version exists" line after a command that succeeded; <PREFIX>_NO_UPDATE_CHECK turns it off.
+  // The daily "a newer version exists" line after a command that succeeded; FILES_NO_UPDATE_CHECK turns it off.
   update,
   // The whole object: cli-core refuses a command by its key only when it gets the permission table too.
   configuration,
+  firstScreen: {
+    pitch: "your notes folders, PDFs and transcripts in the shared local store, searchable by your agent.",
+    can: [
+      { command: "folders add <path>", does: "give a notes folder or an Obsidian vault an id" },
+      { command: "sync", does: "bring every notes folder up to date in the store" },
+      { command: 'search notes "budget"', does: "notes by words and by meaning" },
+      { command: "import <path> --account import:<name>", does: "a folder of PDFs, documents or recordings" },
+      { command: "sources add <file or url>", does: "one file, web page or pasted text" },
+      { command: "notes add <text>", does: "a note of your own about a person or a project" },
+    ],
+    profile: false,
+    start: "files folders add <path>",
+  },
   commands: () => [
+    ...fileCommands(options),
     commandsCommand(IDENTITY),
-    sessionCommand(),
-    commentsCommand(),
     appDoctorCommand(IDENTITY, configuration, { packageName: PACKAGE }),
     skillCommand(IDENTITY, SKILL),
     mcpCommand(),
@@ -65,8 +117,14 @@ export const definition = (): ProgramDefinition => ({
     configCommand(IDENTITY, configuration),
     runsCommand(IDENTITY),
   ],
+  configure: (program) => provideTerminal(program, options.terminal),
+  prepare: (_program, environment) => {
+    if (!isInstalledCopy(process.argv[1])) return
+    migrateFromMemo(options.env ?? process.env, options.keyring ?? (environment.keyring as KeyringStore | undefined))
+  },
 })
 
 export const createProgram = (options?: ProgramOptions): Command => createSharedProgram(definition(), options)
 
-export const run = (argv: string[], options?: RunOptions): Promise<number> => runShared(argv, definition(), options)
+export const run = (argv: string[], options: FilesEnvironment = {}): Promise<number> =>
+  runShared(argv, definition(options), options)

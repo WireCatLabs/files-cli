@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
+import { memoryKeyring } from "@wirecat/cli-base"
 import { expect, it } from "vitest"
 import { run } from "./program.js"
 
@@ -10,6 +11,7 @@ const ran = async (argv: string[]) => {
   const code = await run(argv, {
     streams: { data: (text) => out.push(text), diagnostic: (text) => err.push(text) },
     tty: false,
+    keyring: memoryKeyring(),
   })
   return { code, out: out.join("\n"), err: err.join("\n") }
 }

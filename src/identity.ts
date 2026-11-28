@@ -1,9 +1,7 @@
 import type { ManifestIdentity } from "@wirecat/cli-base/wcat/manifest"
 import type { AppIdentity } from "@wirecat/cli-core/cli"
+import { REASONS } from "./reasons.js"
 import { VERSION } from "./version.js"
-
-// SAMPLE: your service's name, as the sign-in, the MCP server and an offline refusal say it.
-export const SERVICE = "Example Comments"
 
 export const PACKAGE = "@wirecat/files-cli"
 
@@ -11,21 +9,24 @@ export const IDENTITY: AppIdentity = {
   command: "files",
   appName: "files-cli",
   envPrefix: "FILES",
-  description: "a new WireCat CLI, started from cli-template",
+  description: "notes folders, documents and transcripts on this computer, in the shared local store",
   version: VERSION,
   issues: "https://github.com/WireCatLabs/files-cli/issues/new",
   messenger: false,
   contentLanguages: ["en", "ru", "es"],
+  errors: { reasons: REASONS },
 }
 
-// What `wcat` and WireCat Desktop show before the tool is installed: rewrite the tagline and the sign-in texts for
-// yours. The bin passes it to wcatStart before anything else loads; src/wcat.ts adds the permission keys.
+// The bin hands this to wcatStart before the program loads, so it must not import the command tree; src/wcat.ts adds
+// the permission keys for the manifest.
 export const DESKTOP = {
   ...IDENTITY,
   docs: "https://github.com/WireCatLabs/files-cli#readme",
-  // SAMPLE: every host the CLI contacts (WC-CMD-32); src/sample/transport.ts reaches only these.
-  hosts: ["comments.example.invalid"],
-  tagline: "A new WireCat CLI, started from cli-template",
+  tagline: "Your notes, PDFs and transcripts for your agent",
+  syncs: "notes folders",
+  // The default endpoints of the readers and AI models; the owner may point either at another address.
+  hosts: ["api.openai.com", "api.anthropic.com", "localhost", "127.0.0.1"],
+  userHosts: "the web pages you add as sources, and the address you set for a reader or an AI model",
 } satisfies ManifestIdentity
 
 export const SKILL = new URL("../skills/files-cli/SKILL.md", import.meta.url)

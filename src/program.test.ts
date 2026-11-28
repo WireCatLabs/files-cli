@@ -1,5 +1,6 @@
 import { chmodSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
+import { memoryKeyring } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import { REMOTE_READ, run as runShared } from "@wirecat/cli-core/cli"
 import { Command } from "commander"
@@ -13,6 +14,7 @@ const ran = async (argv: string[]) => {
   const code = await run(argv, {
     streams: { data: (text) => out.push(text), diagnostic: (text) => err.push(text) },
     tty: false,
+    keyring: memoryKeyring(),
   })
   return { code, out: out.join("\n"), err: err.join("\n") }
 }
@@ -72,6 +74,7 @@ it("doctor reports settings an environment variable breaks, and still answers", 
   const code = await run(["doctor", "--json"], {
     streams: { data: (text) => out.push(text), diagnostic: () => {} },
     tty: false,
+    keyring: memoryKeyring(),
     env: { ...process.env, FILES_EMBEDDING_DIMS: "many" },
   })
   expect(code).toBe(0)
@@ -247,6 +250,7 @@ it("a deny in the profile stops a read command before its action runs", async ()
     const code = await runShared(["personal", "probe", "--json"], withProbe, {
       streams: { data: () => {}, diagnostic: (text) => err.push(text) },
       tty: false,
+      keyring: memoryKeyring(),
     })
     expect(code).not.toBe(0)
     expect(err.join("\n")).toContain("permission_error")

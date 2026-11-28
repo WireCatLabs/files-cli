@@ -1,6 +1,7 @@
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll } from "vitest"
+import { assumeTerminal } from "../terminal.js"
 import { ARGV_LOG } from "./argv-log.js"
 
 const saved = { ...process.env }
@@ -15,6 +16,8 @@ delete process.env.FILES_PROFILE
 delete process.env.FILES_READ_ONLY
 delete process.env.AI_AGENT
 delete process.env.CLAUDECODE
+// The suite's runs stand for the owner at a terminal unless a test hands in another.
+assumeTerminal({ present: true })
 
 afterAll(() => {
   for (const key of Object.keys(process.env)) if (!(key in saved)) delete process.env[key]

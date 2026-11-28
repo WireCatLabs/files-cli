@@ -1,0 +1,188 @@
+import { defineReasons, type ErrorReason } from "@wirecat/cli-base/standards"
+
+/** The reasons files raises itself; cli-base's and cli-core's are merged in by `failureContext`. */
+export const REASONS: ErrorReason[] = defineReasons([
+  {
+    reason: "source.agent-fetch",
+    code: "permission_error",
+    message: "an agent over MCP cannot make files fetch an address",
+    details: [],
+  },
+  {
+    reason: "ref.bare-number",
+    code: "validation_error",
+    message: "{value} is a bare number, which names no one kind of record here; give a reference such as {suggestion}",
+    details: ["value", "suggestion"],
+  },
+  {
+    reason: "decision.owner-unconfirmed",
+    code: "confirmation_required",
+    message: "--as-owner asks at a terminal, and nobody is at one to answer; the owner runs it there, without --json",
+    details: [],
+  },
+  {
+    reason: "decision.decider-unknown",
+    code: "confirmation_required",
+    message: "nothing shows who decides; the owner decides at a terminal, an agent from its own session with --reason",
+    details: [],
+  },
+  {
+    reason: "records.file-missing",
+    code: "not_found",
+    message: "no records file {path}: give a file that exists, or - for stdin",
+    details: ["path"],
+  },
+  {
+    reason: "records.file-unreadable",
+    code: "validation_error",
+    message: "the records file {path} cannot be read: {why}",
+    details: ["path", "why"],
+  },
+  {
+    reason: "sync.running",
+    code: "rate_limited",
+    message: "another files sync is running (process {pid}); try again when it ends",
+    details: ["pid"],
+  },
+  {
+    reason: "folder.unbound",
+    code: "configuration_error",
+    message: "the notes folder {path} has no folder id; files folders add or files folders update gives it one",
+    details: ["path"],
+  },
+  { reason: "folder.not-found", code: "not_found", message: "the store has no such folder of notes", details: [] },
+  {
+    reason: "folder.overlap",
+    code: "validation_error",
+    message: "{path} is inside or around {other}, which files already reads; remove one of them first",
+    details: ["path", "other"],
+  },
+  {
+    reason: "folder.delete-notes",
+    code: "confirmation_required",
+    message: "removing the folder deletes {notes} of its notes from the store; nothing was changed — add --yes",
+    details: ["notes"],
+  },
+  {
+    reason: "notes.folder-missing",
+    code: "not_found",
+    message: "the notes folder {path} is missing — connect its disk; if it moved, files folders update <id> <new path>",
+    details: ["path"],
+  },
+  {
+    reason: "note.not-imported",
+    code: "not_found",
+    message: "the note is not imported; files sync",
+    details: [],
+  },
+  {
+    reason: "import.too-many-files",
+    code: "validation_error",
+    message: "{path} holds more files than one import reads: import them by folder",
+    details: ["path"],
+  },
+  {
+    reason: "mail.account-unknown",
+    code: "not_found",
+    message: "no stored mailbox by that address; the mail CLI syncs one",
+    details: ["account"],
+  },
+  { reason: "person.not-found", code: "not_found", message: "the store has no person by that name", details: [] },
+  {
+    reason: "identity.not-found",
+    code: "not_found",
+    message: "no identity has that exact id; people show lists them",
+    details: [],
+  },
+  {
+    reason: "identity.no-messenger",
+    code: "validation_error",
+    message: "the name has no messenger; write it as <messenger>:<name or id>",
+    details: [],
+  },
+  {
+    reason: "deal.not-readable",
+    code: "not_found",
+    message: "the deal or lead is in a CRM copy whose sign-in may not read it (SEC-197)",
+    details: [],
+  },
+  {
+    reason: "reader.none-chosen",
+    code: "configuration_error",
+    message: "no reader is chosen for sources; the owner picks one with files sources readers set <reader>",
+    details: ["readers"],
+  },
+  {
+    reason: "reader.owner-picks",
+    code: "permission_error",
+    message: "only the owner picks the reader that reads a source; an agent uses the one the owner chose",
+    details: [],
+  },
+  {
+    reason: "reader.unknown",
+    code: "validation_error",
+    message: "{reader} is not a reader files knows; it reads with one of {readers}",
+    details: ["reader", "readers"],
+  },
+  {
+    reason: "reader.unavailable",
+    code: "configuration_error",
+    message: "the chosen reader cannot read now; files sources readers says why and what fixes it",
+    details: [],
+  },
+  {
+    reason: "reader.address-refused",
+    code: "validation_error",
+    message:
+      "the reader's address must be on this computer (localhost, 127.x.x.x or [::1]); --base-url is Ollama's only",
+    details: [],
+  },
+  {
+    reason: "reader.model-missing",
+    code: "configuration_error",
+    message: "the reader needs a model the owner names; files sources readers set <reader> --model <model>",
+    details: [],
+  },
+  {
+    reason: "reader.ai-not-set",
+    code: "configuration_error",
+    message: "no AI model is chosen for every tool; wcat models ai set <provider> --model <model> chooses one",
+    details: [],
+  },
+  {
+    reason: "reader.no-key",
+    code: "authentication_error",
+    message: "no API key is kept for the reader's provider; wcat models ai set <provider> --secret-stdin keeps one",
+    details: [],
+  },
+  {
+    reason: "reader.not-running",
+    code: "provider_unavailable",
+    message: "the local model server is not running on this computer; start it, then try again",
+    details: [],
+  },
+  {
+    reason: "reader.timeout",
+    code: "timeout",
+    message: "the reader gave no answer in time; try again, or a smaller source",
+    details: [],
+  },
+  {
+    reason: "reader.limit",
+    code: "rate_limited",
+    message: "the reader's provider says the limit is reached; try again later",
+    details: [],
+  },
+  {
+    reason: "reader.failed",
+    code: "invalid_response",
+    message: "the reader failed; check its sign-in, key, model and credit, then try again",
+    details: [],
+  },
+  {
+    reason: "reader.unusable-answer",
+    code: "invalid_response",
+    message: "the reader's answer was not the JSON files asked for; nothing was staged, so try again",
+    details: [],
+  },
+])

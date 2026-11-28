@@ -1,27 +1,35 @@
-files — a new WireCat CLI, started from cli-template
+files — your notes folders, PDFs and transcripts in the shared local store, searchable by your
+agent.
 
-Usage: files <profile> <command> [options]
-Account commands start with your profile, a name you choose; none is ever assumed.
+Usage: files <command> [options]
+
+What you can do:
+  folders add <path>                     give a notes folder or an Obsidian vault an id
+  sync                                   bring every notes folder up to date in the store
+  search notes "budget"                  notes by words and by meaning
+  import <path> --account import:<name>  a folder of PDFs, documents or recordings
+  sources add <file or url>              one file, web page or pasted text
+  notes add <text>                       a note of your own about a person or a project
 
 Works with:
-  tg                      Telegram in the same local store: search, review and tasks offline
-  max                     MAX in the same local store: search, review and tasks offline
-  wa                      WhatsApp in the same local store: search, review and tasks offline
-  zm                      Zoom meetings: transcripts and summaries, searchable with your other WireCat data
-  drive                   Google Drive and Docs as local text, searchable with your other WireCat data
-  gcal                    Google Calendar events, searchable with your other WireCat data
-  memo context <person>   one person across messengers, mail, notes and meetings
-  mail                    IMAP mail in the same local store: search your mailbox offline, next to your other WireCat data
-  b24                     Bitrix24 CRM: deals, leads and pipelines, searchable with your other WireCat data
-  amo                     amoCRM and Kommo: deals, contacts and companies, searchable with your other WireCat data
-  attio                   Attio CRM: deals, people and companies, searchable with your other WireCat data
-  pbx                     Asterisk PBX calls and recordings, searchable with your other WireCat data
-  notion                  Notion pages and databases as local text, searchable with your other WireCat data
-  ydisk                   Yandex Disk folders as local text, searchable with your other WireCat data
-  wordpress               WordPress posts and pages, searchable with your other WireCat data
-  linear                  Linear issues and projects, searchable with your other WireCat data
+  tg                                     Telegram in the same local store: search, review and tasks offline
+  max                                    MAX in the same local store: search, review and tasks offline
+  wa                                     WhatsApp in the same local store: search, review and tasks offline
+  zm                                     Zoom meetings: transcripts and summaries, searchable with your other WireCat data
+  drive                                  Google Drive and Docs as local text, searchable with your other WireCat data
+  gcal                                   Google Calendar events, searchable with your other WireCat data
+  memo context <person>                  one person across messengers, mail, notes and meetings
+  mail                                   IMAP mail in the same local store: search your mailbox offline, next to your other WireCat data
+  b24                                    Bitrix24 CRM: deals, leads and pipelines, searchable with your other WireCat data
+  amo                                    amoCRM and Kommo: deals, contacts and companies, searchable with your other WireCat data
+  attio                                  Attio CRM: deals, people and companies, searchable with your other WireCat data
+  pbx                                    Asterisk PBX calls and recordings, searchable with your other WireCat data
+  notion                                 Notion pages and databases as local text, searchable with your other WireCat data
+  ydisk                                  Yandex Disk folders as local text, searchable with your other WireCat data
+  wordpress                              WordPress posts and pages, searchable with your other WireCat data
+  linear                                 Linear issues and projects, searchable with your other WireCat data
 
-              files session list  your profiles and their logged-in accounts
-Next:         files commands      every command, by section
-              files help options  output, offline, timeouts, dry run
-For agents:   files skill show    rules and the discovery loop
+Start here:   files folders add <path>
+Next:         files commands            every command, by section
+              files help options        output, offline, timeouts, dry run
+For agents:   files skill show          rules and the discovery loop

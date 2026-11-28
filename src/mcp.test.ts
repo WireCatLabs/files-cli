@@ -1,17 +1,18 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { changesAuthorityAt, type RunOptions, readsOverMcpAt } from "@wirecat/cli-core/cli"
+import { memoryKeyring } from "@wirecat/cli-base"
+import { changesAuthorityAt, readsOverMcpAt } from "@wirecat/cli-core/cli"
 import { mcpOverStdio, ownCatalogue } from "@wirecat/cli-core/testing"
 import { expect, it } from "vitest"
 import { permissions } from "./config.js"
-import type { ServiceEnvironment } from "./context.js"
 import { IDENTITY } from "./identity.js"
 import { createProgram, run } from "./program.js"
-import { fakeComments } from "./testing/fake-comments.js"
-import { runCli, signedIn } from "./testing/harness.js"
+import { runCli } from "./testing/harness.js"
 
 it("mcp serve offers search, read and write, and runs a command through the CLI", async () => {
-  const mcp = await mcpOverStdio((streams) => run(["personal", "mcp", "serve"], { tty: false, ...streams }))
+  const mcp = await mcpOverStdio((streams) =>
+    run(["personal", "mcp", "serve"], { tty: false, keyring: memoryKeyring(), ...streams }),
+  )
   try {
     expect((await mcp.tools()).sort()).toEqual(["files_read", "files_tools_search", "files_write"])
     const doctor = await mcp.call("files_read", { command: "doctor" })
@@ -36,23 +37,23 @@ it("pins this CLI's own commands an agent can find, as reads or writes", async (
 })
 
 it("mcp serve refuses a --permission that names no command, and a --profiles this computer lacks", async () => {
-  const unknown = await runCli(["personal", "mcp", "serve", "--permission", "comments.nope=deny"])
+  const unknown = await runCli(["personal", "mcp", "serve", "--permission", "notes.nope=deny"])
   expect(unknown.code).toBe(2)
-  expect(unknown.err).toContain("comments.nope")
+  expect(unknown.err).toContain("notes.nope")
   const missing = await runCli(["mcp", "serve", "--profiles", "nope"])
   expect(missing.code).toBe(2)
   expect(missing.err).toContain("nope")
 })
 
 it("mcp config prints an entry that serves the named profile, or every profile only when told", async () => {
-  const one = await runCli(["personal", "mcp", "config", "--permission", "comments.create=deny", "--json"])
+  const one = await runCli(["personal", "mcp", "config", "--permission", "notes.add=deny", "--json"])
   const entry = one.json().item as { config: { mcpServers: Record<string, { args: string[] }> } }
   expect(entry.config.mcpServers["files-personal"]?.args.slice(-5)).toEqual([
     "personal",
     "mcp",
     "serve",
     "--permission",
-    "comments.create=deny",
+    "notes.add=deny",
   ])
   const all = await runCli(["mcp", "config", "--profiles", "all", "--json"])
   expect(JSON.stringify(all.json())).toContain('"--profiles","all"')
@@ -73,24 +74,22 @@ it("doctor --online answers even when npm cannot be reached", async () => {
 it("a denied command is offered as unavailable and refused before any request (WC-PERM-23)", async () => {
   const file = join(process.env.FILES_CONFIG_DIR ?? "", "config.json")
   mkdirSync(join(file, ".."), { recursive: true })
-  writeFileSync(file, JSON.stringify({ profiles: { personal: { permissions: { "comments.list": "deny" } } } }))
-  const service = fakeComments()
-  const options: RunOptions & ServiceEnvironment = { tty: false, keyring: signedIn(), fetch: service.fetch }
+  writeFileSync(file, JSON.stringify({ profiles: { personal: { permissions: { "notes.list": "deny" } } } }))
+  const options = { tty: false, keyring: memoryKeyring() }
   const mcp = await mcpOverStdio((streams) => run(["personal", "mcp", "serve"], { ...options, ...streams }))
   try {
-    const found = await mcp.call("files_tools_search", { query: "comments list" })
+    const found = await mcp.call("files_tools_search", { query: "notes list" })
     expect(found.body).toMatchObject({
       items: expect.arrayContaining([
         expect.objectContaining({
-          command: "comments list",
+          command: "notes list",
           availability: expect.objectContaining({ available: false }),
         }),
       ]),
     })
-    const listed = await mcp.call("files_read", { command: "comments list" })
+    const listed = await mcp.call("files_read", { command: "notes list" })
     expect(listed.isError).toBe(true)
     expect(JSON.stringify(listed.body)).toContain("permission_error")
-    expect(service.calls).toEqual([])
   } finally {
     expect(await mcp.close()).toBe(0)
     rmSync(file, { force: true })

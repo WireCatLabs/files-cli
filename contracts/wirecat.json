@@ -1,0 +1,751 @@
+{
+  "wcat_manifest": 2,
+  "name": "files",
+  "description": "notes folders, documents and transcripts on this computer, in the shared local store",
+  "docs_url": "https://github.com/WireCatLabs/files-cli#readme",
+  "package": "@wirecat/files-cli",
+  "bin": "wcat-files",
+  "commands": [
+    {
+      "path": [
+        "notes",
+        "show"
+      ],
+      "summary": "one note: its text, tags, what it links and what links it",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "notes.show",
+      "entity": "note"
+    },
+    {
+      "path": [
+        "notes",
+        "list"
+      ],
+      "summary": "notes, newest first",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "notes.list",
+      "entity": "note"
+    },
+    {
+      "path": [
+        "notes",
+        "add"
+      ],
+      "summary": "write a note of your own about messages, people, projects or other notes",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "notes.add",
+      "entity": "note"
+    },
+    {
+      "path": [
+        "notes",
+        "edit"
+      ],
+      "summary": "change a note you wrote here; a file's note is edited in its file",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "notes.edit",
+      "entity": "note"
+    },
+    {
+      "path": [
+        "notes",
+        "remove"
+      ],
+      "summary": "delete a note you wrote here; a file it was exported to stays",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "notes.remove"
+    },
+    {
+      "path": [
+        "notes",
+        "export"
+      ],
+      "summary": "write the notes you wrote here as files, never overwriting one you edited",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "notes.export"
+    },
+    {
+      "path": [
+        "folders",
+        "add"
+      ],
+      "summary": "give a folder of notes an id, or show the one it has",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "folders.add"
+    },
+    {
+      "path": [
+        "folders",
+        "update"
+      ],
+      "summary": "bind a folder id from another computer to the folder's path on this one",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "folders.update"
+    },
+    {
+      "path": [
+        "folders",
+        "remove"
+      ],
+      "summary": "stop reading a notes folder here; its notes stay unless --allow-delete",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "folders.remove"
+    },
+    {
+      "path": [
+        "folders",
+        "list"
+      ],
+      "summary": "folders of notes on this computer, and those the store knows from another",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "folders.list",
+      "entity": "notes_folder"
+    },
+    {
+      "path": [
+        "sources",
+        "add"
+      ],
+      "summary": "keep a file, a web page or pasted text as a document",
+      "effects": {
+        "remote": "read",
+        "local": "write"
+      },
+      "permission": "sources.add",
+      "entity": "added_source"
+    },
+    {
+      "path": [
+        "sources",
+        "preview"
+      ],
+      "summary": "read a web page as sources add would, and keep nothing",
+      "effects": {
+        "remote": "read",
+        "local": "read"
+      },
+      "permission": "sources.preview",
+      "entity": "source_preview"
+    },
+    {
+      "path": [
+        "sources",
+        "show"
+      ],
+      "summary": "one source: its text, what is kept, and what cites it",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "sources.show",
+      "entity": "source_detail"
+    },
+    {
+      "path": [
+        "sources",
+        "mentions"
+      ],
+      "summary": "known people and organizations named in a source",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "sources.mentions",
+      "entity": "source_mention"
+    },
+    {
+      "path": [
+        "sources",
+        "remove"
+      ],
+      "summary": "remove a source you added, and its kept copy",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "sources.remove",
+      "entity": "source_removal"
+    },
+    {
+      "path": [
+        "sources",
+        "suggest"
+      ],
+      "summary": "have the chosen reader propose facts from a source, for you to confirm",
+      "effects": {
+        "remote": "read",
+        "local": "write"
+      },
+      "permission": "sources.suggest",
+      "entity": "source_suggestion"
+    },
+    {
+      "path": [
+        "sources",
+        "readers",
+        "list"
+      ],
+      "summary": "each reader: installed, signed in, and your pick",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "sources.readers.list",
+      "entity": "source_reader"
+    },
+    {
+      "path": [
+        "sources",
+        "readers",
+        "set"
+      ],
+      "summary": "choose the reader that reads your sources",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "sources.readers.set",
+      "entity": "source_reader_choice"
+    },
+    {
+      "path": [
+        "import"
+      ],
+      "summary": "bring a folder of documents or a records file into files' search",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "import",
+      "entity": "import_receipt"
+    },
+    {
+      "path": [
+        "sync"
+      ],
+      "summary": "bring the notes folders up to date in the store and searchable by meaning",
+      "effects": {
+        "remote": "read",
+        "local": "write"
+      },
+      "permission": "sync"
+    },
+    {
+      "path": [
+        "search",
+        "notes"
+      ],
+      "summary": "native notes by words and, with the local model, meaning",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "search.notes",
+      "entity": "note"
+    },
+    {
+      "path": [
+        "commands"
+      ],
+      "summary": "every command by section; --json prints its contract, one path per call",
+      "effects": {
+        "remote": "none",
+        "local": "none"
+      }
+    },
+    {
+      "path": [
+        "commands",
+        "info"
+      ],
+      "summary": "one command contract, or all schemas, error reasons and explicit overrides",
+      "effects": {
+        "remote": "none",
+        "local": "none"
+      }
+    },
+    {
+      "path": [
+        "doctor"
+      ],
+      "summary": "the state this installation is in, without connecting unless --online",
+      "effects": {
+        "remote": "read",
+        "local": "read"
+      }
+    },
+    {
+      "path": [
+        "doctor",
+        "reports",
+        "show"
+      ],
+      "summary": "what a report holds and never holds, and where to send it; writes nothing",
+      "effects": {
+        "remote": "none",
+        "local": "none"
+      }
+    },
+    {
+      "path": [
+        "doctor",
+        "reports",
+        "create"
+      ],
+      "summary": "the report file written: its path, the run it is about, and where to send it",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "doctor.reports.create"
+    },
+    {
+      "path": [
+        "skill",
+        "show"
+      ],
+      "summary": "print the tool's instructions for AI agents",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      }
+    },
+    {
+      "path": [
+        "skill",
+        "install"
+      ],
+      "summary": "install the tool's instructions for AI agents",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      }
+    },
+    {
+      "path": [
+        "skill",
+        "status"
+      ],
+      "summary": "whether the installed instructions for AI agents match this version",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      }
+    },
+    {
+      "path": [
+        "mcp",
+        "serve"
+      ],
+      "summary": "serve this profile's commands to an AI agent",
+      "effects": {
+        "remote": "write",
+        "local": "write"
+      }
+    },
+    {
+      "path": [
+        "mcp",
+        "revoke"
+      ],
+      "summary": "forget every login given to a browser app",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      }
+    },
+    {
+      "path": [
+        "mcp",
+        "server",
+        "start"
+      ],
+      "summary": "start the HTTP MCP server in the background",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      }
+    },
+    {
+      "path": [
+        "mcp",
+        "server",
+        "stop"
+      ],
+      "summary": "stop the background HTTP MCP server",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      }
+    },
+    {
+      "path": [
+        "mcp",
+        "server",
+        "status"
+      ],
+      "summary": "whether the HTTP MCP server runs, its login code and the apps logged in",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      }
+    },
+    {
+      "path": [
+        "mcp",
+        "config"
+      ],
+      "summary": "print the local MCP configuration of this profile, or of those --profiles names",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      }
+    },
+    {
+      "path": [
+        "mcp",
+        "add"
+      ],
+      "summary": "add this profile's local MCP server to Codex or Claude Code",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      }
+    },
+    {
+      "path": [
+        "mcp",
+        "check"
+      ],
+      "summary": "check this profile's local MCP handshake and tool list",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      }
+    },
+    {
+      "path": [
+        "upgrade"
+      ],
+      "summary": "upgrade files with the package manager that installed it; --check only looks",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      }
+    },
+    {
+      "path": [
+        "config",
+        "show"
+      ],
+      "summary": "the profile, the profiles that exist, and each setting with where it came from",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      }
+    },
+    {
+      "path": [
+        "config",
+        "set"
+      ],
+      "summary": "save a setting to the configuration file",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      }
+    },
+    {
+      "path": [
+        "config",
+        "unset"
+      ],
+      "summary": "remove a setting from the configuration file",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      }
+    },
+    {
+      "path": [
+        "config",
+        "migrate"
+      ],
+      "summary": "write each setting the file lacks at its default, keeping yours",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      }
+    },
+    {
+      "path": [
+        "config",
+        "repair"
+      ],
+      "summary": "fix the settings file's JSON syntax, keeping every value",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      }
+    },
+    {
+      "path": [
+        "runs",
+        "list"
+      ],
+      "summary": "recorded runs, newest first",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "entity": "run"
+    },
+    {
+      "path": [
+        "runs",
+        "show"
+      ],
+      "summary": "one run: what it was, how it ended, and every event it logged",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "entity": "run"
+    },
+    {
+      "path": [
+        "runs",
+        "path"
+      ],
+      "summary": "the directory holding one run",
+      "effects": {
+        "remote": "none",
+        "local": "none"
+      },
+      "entity": "run_location"
+    }
+  ],
+  "entities": {
+    "note": {
+      "fields": [
+        "source",
+        "text"
+      ]
+    },
+    "source_reader": {
+      "fields": [
+        "id",
+        "available",
+        "chosen"
+      ]
+    },
+    "run": {
+      "fields": [
+        "run_id",
+        "command",
+        "profile",
+        "started_at",
+        "completed_at",
+        "status",
+        "requests",
+        "duration_ms",
+        "cli_version",
+        "runtime",
+        "platform",
+        "arch",
+        "error_code",
+        "provider_error",
+        "kept_because_failed",
+        "operations",
+        "codes",
+        "trace_id",
+        "cli_command",
+        "argv",
+        "unknown_command",
+        "via",
+        "events_dropped",
+        "directory",
+        "event_count",
+        "events_truncated"
+      ]
+    }
+  },
+  "network": {
+    "hosts": [
+      "api.openai.com",
+      "api.anthropic.com",
+      "localhost",
+      "127.0.0.1",
+      "registry.npmjs.org",
+      "huggingface.co",
+      "*.huggingface.co",
+      "*.hf.co",
+      "github.com",
+      "*.githubusercontent.com"
+    ],
+    "user_hosts": "the web pages you add as sources, and the address you set for a reader or an AI model"
+  },
+  "desktop": {
+    "tagline": "Your notes, PDFs and transcripts for your agent",
+    "profiles": null,
+    "doctor": [
+      "doctor",
+      "--record",
+      "--json"
+    ],
+    "runs": {
+      "list": [
+        "runs",
+        "list",
+        "{query}",
+        "--limit",
+        "{limit}",
+        "--page",
+        "{page}",
+        "--no-record",
+        "--json"
+      ],
+      "show": [
+        "runs",
+        "show",
+        "{run}",
+        "--no-record",
+        "--json"
+      ]
+    },
+    "search": null,
+    "setup": null,
+    "signIn": null,
+    "skill": {
+      "status": [
+        "skill",
+        "status",
+        "--no-record",
+        "--json"
+      ],
+      "install": [
+        "skill",
+        "install",
+        "--for",
+        "{target}",
+        "--json"
+      ],
+      "show": [
+        "skill",
+        "show",
+        "--no-record",
+        "--json"
+      ]
+    },
+    "mcpServer": {
+      "start": [
+        "mcp",
+        "server",
+        "start",
+        "--port",
+        "{port}",
+        "--public-url",
+        "{url}",
+        "--profiles",
+        "all",
+        "--json"
+      ],
+      "stop": [
+        "mcp",
+        "server",
+        "stop",
+        "--profiles",
+        "all",
+        "--json"
+      ],
+      "status": [
+        "mcp",
+        "server",
+        "status",
+        "--profiles",
+        "all",
+        "--no-record",
+        "--json"
+      ],
+      "revoke": [
+        "mcp",
+        "revoke",
+        "--profiles",
+        "all",
+        "--json"
+      ],
+      "config": [
+        "mcp",
+        "config",
+        "--profiles",
+        "all",
+        "--no-record",
+        "--json"
+      ]
+    },
+    "tasks": null,
+    "sync": {
+      "run": [
+        "sync",
+        "--record",
+        "--json"
+      ],
+      "last": [
+        "runs",
+        "list",
+        "command:sync",
+        "status:success",
+        "--limit",
+        "50",
+        "--no-record",
+        "--json"
+      ],
+      "lastShape": "runs",
+      "what": "notes folders",
+      "note": null
+    },
+    "storeInfo": null,
+    "storeTables": null,
+    "storeTableSizes": null,
+    "storeCheck": null,
+    "storeBackup": null,
+    "storeBackupEncrypted": null,
+    "storeResetPreview": null,
+    "storeReset": null,
+    "storage": {
+      "app": "files-cli",
+      "env": "FILES"
+    },
+    "settings": null
+  }
+}
