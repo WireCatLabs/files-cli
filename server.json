@@ -1,0 +1,40 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "dev.wirecat/files-cli",
+  "title": "WireCat files",
+  "description": "files for agents over MCP. Set up a profile with the files CLI first.",
+  "websiteUrl": "https://wirecat.dev/en/docs/files",
+  "repository": {
+    "url": "https://github.com/WireCatLabs/files-cli",
+    "source": "github"
+  },
+  "version": "0.0.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@wirecat/files-cli",
+      "version": "0.0.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        },
+        {
+          "type": "positional",
+          "value": "serve"
+        },
+        {
+          "type": "named",
+          "name": "--profiles",
+          "description": "The profiles this server serves: one name, a comma-separated list such as work,personal, or all for every profile on this computer",
+          "isRequired": true,
+          "placeholder": "personal"
+        }
+      ]
+    }
+  ]
+}

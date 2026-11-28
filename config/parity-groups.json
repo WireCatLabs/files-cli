@@ -1,0 +1,8 @@
+[
+  {
+    "name": "files",
+    "members": ["files", "tg", "max", "memo", "drive", "zm", "wa"],
+    "covers": ["commands", "upgrade"],
+    "differences": []
+  }
+]

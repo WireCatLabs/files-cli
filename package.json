@@ -1,0 +1,88 @@
+{
+  "name": "@wirecat/files-cli",
+  "version": "0.0.0",
+  "description": "A new WireCat CLI, started from cli-template",
+  "license": "Apache-2.0",
+  "author": "Viacheslav Ptsarev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WireCatLabs/files-cli.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": "^22.16.0 || >=24"
+  },
+  "packageManager": "pnpm@11.28.8",
+  "bin": {
+    "files": "dist/bin/files.js",
+    "wcat-files": "dist/bin/files.js"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "contracts/wirecat.json",
+    "/README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc --build --force && cli-dev bundle --bin dist/bin/files.js",
+    "typecheck": "tsc --build --force --emitDeclarationOnly && tsc -p tsconfig.test.json && tsc -p tsconfig.scripts.json",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:slow": "vitest run --reporter=json --outputFile=coverage/tests.json >/dev/null; cli-dev slow-tests",
+    "test:matrix": "vitest run >/dev/null && pnpm build >/dev/null && pnpm test:matrix:check",
+    "test:matrix:check": "cli-dev test-matrix --program scripts/command-program.ts --untested scripts/test-matrix-untested.ts --name files --check && git diff --exit-code -- docs/dev/test-matrix.md",
+    "generate": "pnpm build && node --experimental-strip-types scripts/commands.ts && cli-dev manifest --program dist/program.js --identity dist/wcat.js",
+    "generate:check": "pnpm build && node --experimental-strip-types scripts/commands.ts --check && cli-dev manifest --program dist/program.js --identity dist/wcat.js --check",
+    "smoke": "node --experimental-strip-types scripts/smoke.ts",
+    "smoke:bun": "bun scripts/smoke.ts && bun scripts/sandboxed.ts bun scripts/smoke-bundle.ts",
+    "smoke:node": "node --experimental-strip-types scripts/sandboxed.ts node --experimental-strip-types scripts/smoke-bundle.ts",
+    "package:check": "pnpm smoke",
+    "docs:check": "cli-dev docs-check --rules scripts/docs-rules.ts --pages && cli-dev changelog fragments && pnpm docs:spell && rumdl check --config config/wirecat/rumdl.toml README.md SECURITY.md CHANGELOG.md CLAUDE.md AGENTS.md docs/*.md docs/dev/*.md && pnpm docs:lint",
+    "docs:lint": "markdownlint-cli2",
+    "contracts:check": "cli-contract contracts/plan.json && cli-dev manifest --program dist/program.js --identity dist/wcat.js --check",
+    "security:no-leak": "cli-testing security no-leak . contracts/no-leak.json",
+    "version:check": "cli-dev version && cli-dev changelog level",
+    "version:sync": "cli-dev version --sync",
+    "standards:check": "node config/wirecat/check.mjs",
+    "lint:commands": "pnpm build && node --experimental-strip-types scripts/sandboxed.ts cli-dev lint --cli dist/bin/files.js",
+    "audit:commands": "pnpm build && node --experimental-strip-types scripts/sandboxed.ts cli-dev audit --family --cli dist/bin/files.js --differences lint/audit-differences.json",
+    "deps:check": "pnpm peers check && node --experimental-strip-types scripts/one-cli-base.ts",
+    "ci:quick": "pnpm typecheck && pnpm deps:check && pnpm lint:commands",
+    "bootstrap": "pnpm lint:fix && pnpm generate && cli-contract contracts/plan.json --update && vitest run src/mcp.test.ts --update && pnpm lint:fix && pnpm generate && pnpm ci:quick",
+    "release:check": "pnpm standards:check && pnpm deps:check && pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm lint:commands && pnpm audit:commands && pnpm contracts:check && pnpm test:matrix:check && pnpm docs:check && pnpm generate:check && pnpm version:check && pnpm security:no-leak && pnpm package:check",
+    "prepare": "lefthook install || true",
+    "prepack": "pnpm build",
+    "docs:spell": "cspell lint --config cspell.json --no-progress --no-summary README.md SECURITY.md CHANGELOG.md AGENTS.md CLAUDE.md 'docs/*.md' 'skills/**/*.md' 'changes/*.md'"
+  },
+  "dependencies": {
+    "@wirecat/cli-base": "1.1.0",
+    "@wirecat/cli-core": "2.0.0",
+    "commander": "15.0.0",
+    "valibot": "1.5.0",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.3",
+    "@cspell/dict-en-gb": "5.0.38",
+    "@cspell/dict-es-es": "3.0.9",
+    "@cspell/dict-ru_ru": "2.3.4",
+    "@types/node": "22.20.5",
+    "@vitest/coverage-v8": "5.0.5",
+    "@wirecat/cli-testing": "0.7.3",
+    "cspell": "10.4.0",
+    "esbuild": "0.28.2",
+    "lefthook": "2.2.2",
+    "markdownlint-cli2": "0.24.0",
+    "rumdl": "0.3.0",
+    "typescript": "7.0.2",
+    "vitest": "5.0.5"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "mcpName": "dev.wirecat/files-cli"
+}

@@ -1,0 +1,6 @@
+{
+  "comments list": "read",
+  "comments show": "read",
+  "comments create": "write",
+  "comments update": "write"
+}
