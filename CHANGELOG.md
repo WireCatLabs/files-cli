@@ -26,6 +26,10 @@ Notable changes to `@wirecat/files-cli`. One section per version, newest first.
   a Markdown note does.
 - [Files it can read](docs/notes.md#files-it-can-read) no longer says search shows PDF page numbers: a hit shows its
   path and the line that holds the words.
+- On Windows, `notes show`, `notes links` and the move of the old people-notes map found no note file: a path was
+  compared with `/`, so every file was "in no configured folder of notes".
+- `doctor` sees that two notes folders overlap also when one of them is missing from the disk and its path runs
+  through a link, as `/var` does on macOS.
 
 ## 0.1.0 — 28.11.2026
 
