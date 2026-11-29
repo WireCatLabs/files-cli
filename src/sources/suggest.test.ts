@@ -127,6 +127,9 @@ beforeAll(async () => {
   ref = (await run(["sources", "add", "-", "--title", "Call with Kai", "--from-app"], { stdin: TEXT })).body.ref
 })
 
+// The stand-ins for claude and codex are scripts with a #! line, which Windows cannot start.
+const onPosix = it.skipIf(process.platform === "win32")
+
 describe("sources suggest", () => {
   it("refuses until the owner chooses a reader, and names every reader it could use", async () => {
     await expect(suggest([ref, "--from-app"])).rejects.toMatchObject({
@@ -143,7 +146,7 @@ describe("sources suggest", () => {
     expect(errorObject(failure)).toMatchObject({ error: { code: "configuration_error", reason: "reader.ai-not-set" } })
   })
 
-  it("stages only the facts whose quote is in the text, as a batch only the owner confirms", async () => {
+  onPosix("stages only the facts whose quote is in the text, as a batch only the owner confirms", async () => {
     await run(["sources", "readers", "set", "claude-code", "--from-app"])
     const item = await suggest([ref, "--from-app"])
     expect(item).toMatchObject({
@@ -184,14 +187,17 @@ describe("sources suggest", () => {
       .finally(() => store.close())
   })
 
-  it("answers a second read of the same text from the batch it staged, without asking the reader again", async () => {
-    const before = calls().length
-    const item = await suggest([ref, "--from-app"])
-    expect(item).toMatchObject({ reused: true, facts: [{ id: "fact-1" }, { id: "fact-2" }] })
-    expect(calls()).toHaveLength(before)
-  })
+  onPosix(
+    "answers a second read of the same text from the batch it staged, without asking the reader again",
+    async () => {
+      const before = calls().length
+      const item = await suggest([ref, "--from-app"])
+      expect(item).toMatchObject({ reused: true, facts: [{ id: "fact-1" }, { id: "fact-2" }] })
+      expect(calls()).toHaveLength(before)
+    },
+  )
 
-  it("names a fact already stored from this source as its duplicate when read again", async () => {
+  onPosix("names a fact already stored from this source as its duplicate when read again", async () => {
     const item = await suggest([ref, "--rescan", "--from-app"])
     expect(item.facts.map((fact: { statement: string }) => fact.statement)).toEqual([
       "The harbour office opens at nine",
@@ -205,7 +211,7 @@ describe("sources suggest", () => {
     )
   })
 
-  it("puts every fact read with --subject about that subject", async () => {
+  onPosix("puts every fact read with --subject about that subject", async () => {
     const store = await openStore({ env })
     const project = (
       await store.knowledge.addProject({ name: "Synthetic Harbour", key: "HBR" }).finally(() => store.close())
@@ -216,7 +222,7 @@ describe("sources suggest", () => {
     ])
   })
 
-  it("lets an agent read with the owner's reader, never pick one", async () => {
+  onPosix("lets an agent read with the owner's reader, never pick one", async () => {
     await expect(suggest([ref, "--provider", "ollama", "--model", "llama3.2"], { as: agentEnv })).rejects.toMatchObject(
       { code: "permission_error", details: { reason: "reader.owner-picks" } },
     )
@@ -344,7 +350,7 @@ describe("sources suggest", () => {
     await run(["sources", "readers", "set", "openai", "--model", "gpt-synthetic", "--from-app"])
   })
 
-  it("lists every reader with what it would do with the text, and the owner's pick", async () => {
+  onPosix("lists every reader with what it would do with the text, and the owner's pick", async () => {
     const { body } = await run(["sources", "readers", "list"])
     const byId = Object.fromEntries(body.items.map((item: { id: string }) => [item.id, item]))
     expect(byId["claude-code"]).toMatchObject({ available: true, signed_in: true, leaves_computer: true })
@@ -354,7 +360,7 @@ describe("sources suggest", () => {
     expect(byId.anthropic).toMatchObject({ signed_in: false, chosen: false })
   })
 
-  it("reads with Codex in its read-only sandbox and an empty folder, from the answer file it writes", async () => {
+  onPosix("reads with Codex in its read-only sandbox and an empty folder, from the answer file it writes", async () => {
     const codexLog = join(root, "codex.log")
     writeFileSync(
       join(bin, "codex"),

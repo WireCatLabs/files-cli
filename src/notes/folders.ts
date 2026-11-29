@@ -1,5 +1,5 @@
 import { realpathSync, statSync } from "node:fs"
-import { dirname, join, resolve, sep } from "node:path"
+import { basename, dirname, join, resolve, sep } from "node:path"
 import { CliError } from "@wirecat/cli-base"
 import type { Config } from "../config.js"
 import type { DialectName } from "./dialects/index.js"
@@ -82,12 +82,14 @@ export const unbindFolder = (config: Config, path: string): Config =>
     noteFolders(config.notes).filter((folder) => folder.path !== resolve(path)),
   )
 
-/** The folder with every link followed, or as written when it cannot be resolved. */
+/** The folder with every link followed; a part that does not exist yet is kept as written under its real parent. */
 const real = (path: string): string => {
+  const at = resolve(path)
   try {
-    return realpathSync(path)
+    return realpathSync(at)
   } catch {
-    return resolve(path)
+    const parent = dirname(at)
+    return parent === at ? at : join(real(parent), basename(at))
   }
 }
 

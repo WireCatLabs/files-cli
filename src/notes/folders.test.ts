@@ -147,7 +147,7 @@ describe("files folders", () => {
     mkdirSync(join(root, "vault", "Daily"))
     await run("folders", "add", join(root, "vault"))
     await expect(run("folders", "add", join(root, "vault", "Daily"))).rejects.toThrow(
-      new RegExp(`inside or around ${join(root, "vault")}`),
+      `inside or around ${join(root, "vault")},`,
     )
     await expect(run("folders", "add", root)).rejects.toThrow(/which files already reads/)
     symlinkSync(join(root, "vault", "Daily"), join(root, "daily-link"))

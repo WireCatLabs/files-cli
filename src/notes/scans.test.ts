@@ -40,58 +40,64 @@ beforeEach(async () => {
   await run("folders", "add", vault)
 })
 
-it("reads pictures by OCR once tesseract is installed, keeps one with no text out of the notes, reads each once, and keeps them when OCR is turned off", async () => {
-  const without = await json("sync", "--no-embed")
-  const [first] = without.notes
-  expect(without.scans).toEqual({ read_scans: "local", engine: null })
-  expect(first.ocr).toEqual({
-    read: 0,
-    not_read: 1,
-    pictures_waiting: 6,
-    unavailable: expect.stringMatching(/^scans are not read: .*tesseract/),
-  })
-  expect(first.not_read).toEqual([
-    { path: "scan.pdf", status: "needs-agent", reason: expect.stringMatching(/^scans are not read: .*tesseract/) },
-  ])
-  const shown = await run("sync", "--no-embed")
-  expect(shown).toContain("  not read: scan.pdf — waits for OCR, below\n")
-  expect(shown).toMatch(/\n {2}OCR: 0 read, 1 not read, 6 pictures waiting — scans are not read: .*tesseract/)
+// The stand-in for tesseract is a shell script, which Windows cannot start.
+const onPosix = it.skipIf(process.platform === "win32")
 
-  const tesseract = fakeTesseract()
-  env.PATH = `${tesseract.bin}:${NODE_ONLY}`
-  const installed = await json("sync", "--no-embed")
-  const [second] = installed.notes
-  expect(installed.scans).toEqual({ read_scans: "local", engine: "ocr:v2:tesseract@5.3.0:rus+eng" })
-  expect(second.ocr).toEqual({ read: 5, not_read: 2 })
-  expect(second.not_read).toEqual([
-    {
-      path: "Attachments/Blank.png",
-      status: "needs-agent",
-      reason: "OCR found no text in the file (read by ocr:v2:tesseract@5.3.0:rus+eng)",
-    },
-    { path: "scan.pdf", status: "needs-agent", reason: expect.stringMatching(/^scans are not read: /) },
-  ])
-  const pasted = [1, 2, 3, 4, 5].map((n) => `Attachments/Pasted ${n}.png`)
-  const listed = async () => (await json("notes", "list")).items.map(({ path }: { path: string }) => path).sort()
-  expect(await listed()).toEqual([...pasted, "Harbour.md"])
-  const found = await json("search", "notes", "scanneedle", "--exact")
-  expect(found.items.map(({ path }: { path: string }) => path).sort()).toEqual(pasted)
-  const [state] = readdirSync(join(root, "state", "folders"))
-  const saved = JSON.parse(readFileSync(join(root, "state", "folders", state as string), "utf8"))
-  expect(saved.documents["Attachments/Pasted 1.png"]).toMatchObject({ extractor: "ocr:v2:tesseract@5.3.0:rus+eng" })
-  expect(tesseract.calls()).toHaveLength(6)
+onPosix(
+  "reads pictures by OCR once tesseract is installed, keeps one with no text out of the notes, reads each once, and keeps them when OCR is turned off",
+  async () => {
+    const without = await json("sync", "--no-embed")
+    const [first] = without.notes
+    expect(without.scans).toEqual({ read_scans: "local", engine: null })
+    expect(first.ocr).toEqual({
+      read: 0,
+      not_read: 1,
+      pictures_waiting: 6,
+      unavailable: expect.stringMatching(/^scans are not read: .*tesseract/),
+    })
+    expect(first.not_read).toEqual([
+      { path: "scan.pdf", status: "needs-agent", reason: expect.stringMatching(/^scans are not read: .*tesseract/) },
+    ])
+    const shown = await run("sync", "--no-embed")
+    expect(shown).toContain("  not read: scan.pdf — waits for OCR, below\n")
+    expect(shown).toMatch(/\n {2}OCR: 0 read, 1 not read, 6 pictures waiting — scans are not read: .*tesseract/)
 
-  tesseract.reset()
-  const again = (await json("sync", "--no-embed")).notes[0]
-  expect(tesseract.calls()).toEqual([])
-  expect(again.not_read.map(({ path }: { path: string }) => path)).toEqual(["Attachments/Blank.png", "scan.pdf"])
+    const tesseract = fakeTesseract()
+    env.PATH = `${tesseract.bin}:${NODE_ONLY}`
+    const installed = await json("sync", "--no-embed")
+    const [second] = installed.notes
+    expect(installed.scans).toEqual({ read_scans: "local", engine: "ocr:v2:tesseract@5.3.0:rus+eng" })
+    expect(second.ocr).toEqual({ read: 5, not_read: 2 })
+    expect(second.not_read).toEqual([
+      {
+        path: "Attachments/Blank.png",
+        status: "needs-agent",
+        reason: "OCR found no text in the file (read by ocr:v2:tesseract@5.3.0:rus+eng)",
+      },
+      { path: "scan.pdf", status: "needs-agent", reason: expect.stringMatching(/^scans are not read: /) },
+    ])
+    const pasted = [1, 2, 3, 4, 5].map((n) => `Attachments/Pasted ${n}.png`)
+    const listed = async () => (await json("notes", "list")).items.map(({ path }: { path: string }) => path).sort()
+    expect(await listed()).toEqual([...pasted, "Harbour.md"])
+    const found = await json("search", "notes", "scanneedle", "--exact")
+    expect(found.items.map(({ path }: { path: string }) => path).sort()).toEqual(pasted)
+    const [state] = readdirSync(join(root, "state", "folders"))
+    const saved = JSON.parse(readFileSync(join(root, "state", "folders", state as string), "utf8"))
+    expect(saved.documents["Attachments/Pasted 1.png"]).toMatchObject({ extractor: "ocr:v2:tesseract@5.3.0:rus+eng" })
+    expect(tesseract.calls()).toHaveLength(6)
 
-  const config = JSON.parse(readFileSync(configPath(env), "utf8"))
-  writeFileSync(configPath(env), JSON.stringify({ ...config, defaults: { ...config.defaults, read_scans: "off" } }))
-  const off = await json("sync", "--no-embed")
-  expect(off.scans).toBeUndefined()
-  expect(off.notes[0]).toMatchObject({ notes: 6, deleted: 0 })
-  expect(off.notes[0]).not.toHaveProperty("deletions_skipped")
-  expect(await listed()).toEqual([...pasted, "Harbour.md"])
-  expect(tesseract.calls()).toEqual([])
-})
+    tesseract.reset()
+    const again = (await json("sync", "--no-embed")).notes[0]
+    expect(tesseract.calls()).toEqual([])
+    expect(again.not_read.map(({ path }: { path: string }) => path)).toEqual(["Attachments/Blank.png", "scan.pdf"])
+
+    const config = JSON.parse(readFileSync(configPath(env), "utf8"))
+    writeFileSync(configPath(env), JSON.stringify({ ...config, defaults: { ...config.defaults, read_scans: "off" } }))
+    const off = await json("sync", "--no-embed")
+    expect(off.scans).toBeUndefined()
+    expect(off.notes[0]).toMatchObject({ notes: 6, deleted: 0 })
+    expect(off.notes[0]).not.toHaveProperty("deletions_skipped")
+    expect(await listed()).toEqual([...pasted, "Harbour.md"])
+    expect(tesseract.calls()).toEqual([])
+  },
+)

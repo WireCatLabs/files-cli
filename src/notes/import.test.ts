@@ -517,7 +517,7 @@ describe("notes written in files", () => {
       out,
     )
     expect(edited).toMatchObject({ id, revision: 2, text: "Prefers early mornings" })
-    expect(edited.export_path).toMatch(new RegExp(`^${out}/`))
+    expect(edited.export_path).toBe(join(out, "Prefers early mornings.md"))
     expect((await json("notes", "export", "--output-dir", out)).unchanged).toHaveLength(1)
     await expect(run("notes", "edit", ref, "--revision", "1", "--text", "stale")).rejects.toThrow(/changed/)
 

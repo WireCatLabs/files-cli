@@ -1,4 +1,4 @@
-import { resolve } from "node:path"
+import { isAbsolute, relative, resolve, sep } from "node:path"
 import { CliError } from "@wirecat/cli-base"
 import type { MessageStore } from "@wirecat/cli-core"
 import { loadConfig } from "../config.js"
@@ -42,8 +42,10 @@ export const boundFolders = async (
 /** The folder a file lies in, and its path inside it. */
 export const folderOfFile = (folders: BoundFolder[], file: string): { folder: BoundFolder; path: string } => {
   const at = resolve(file)
-  const folder = folders.find((candidate) => at.startsWith(`${candidate.path}/`))
-  if (!folder)
-    throw new CliError("not_found", `${at} is in no configured folder of notes`, { reason: "folder.not-found" })
-  return { folder, path: at.slice(folder.path.length + 1) }
+  for (const folder of folders) {
+    const path = relative(folder.path, at)
+    if (path && path !== ".." && !path.startsWith(`..${sep}`) && !isAbsolute(path))
+      return { folder, path: path.split(sep).join("/") }
+  }
+  throw new CliError("not_found", `${at} is in no configured folder of notes`, { reason: "folder.not-found" })
 }
