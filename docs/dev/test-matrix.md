@@ -7,11 +7,12 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**142 ✅ · 24 ⛔ · 0 ❌** — 50 commands, 116 options.
+**143 ✅ · 24 ⛔ · 0 ❌** — 50 commands, 117 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
 | `notes show` |  | ✅ |  |
+| `notes show` | `--max-chars` | ✅ |  |
 | `notes list` |  | ✅ |  |
 | `notes list` | `--limit` | ✅ |  |
 | `notes list` | `--page` | ✅ |  |
