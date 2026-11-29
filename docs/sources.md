@@ -143,7 +143,7 @@ each answer:
 - a fact already stored from this source is dropped and named as `duplicate_of`, and a fact repeated in the answer
   is kept once.
 
-What remains is one findings batch that cites the source, each fact with its quote, staged by `memo-reader` with
+What remains is one findings batch that cites the source, each fact with its quote, staged by `files-reader` with
 the reader and model as its model. **Only you confirm it**, even when `agent_decisions` is on:
 `wcat actions confirm <batch> [fact ids] --fingerprint <fingerprint>` creates the facts you name and rejects the
 rest. A confirmed fact keeps its quote on its evidence, so a later source check knows which words it rests on. The
