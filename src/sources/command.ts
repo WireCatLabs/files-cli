@@ -13,13 +13,13 @@ import {
   REMOTE_READ,
 } from "@wirecat/cli-core"
 import { agentPictureReader, aiImageReader, type FetchPageOptions, MAX_TEXT_CHARS } from "@wirecat/cli-core/documents"
-import { type Command, InvalidArgumentError } from "commander"
+import type { Command } from "commander"
 import { answers, itemAnswer, listAnswer, withStore } from "../answer.js"
 import { APP } from "../app.js"
 import { byOption, reasonOption, whoRuns } from "../author.js"
 import { loadConfig } from "../config.js"
 import { searchModelPresent } from "../notes/embed.js"
-import { collect } from "../options.js"
+import { between, collect } from "../options.js"
 import { subjectOf } from "../people/subject.js"
 import { refuseBareNumber } from "../refs.js"
 import { dropCopy, keepCopy } from "./copy.js"
@@ -41,13 +41,6 @@ const SUBJECT_HELP =
 
 const TEXT_BYTES = 16_384
 const MAX_TEXT_BYTES = 1_048_576
-
-const between = (low: number, high: number, what: string) => (value: string) => {
-  const number = Number(value)
-  if (!Number.isInteger(number) || number < low || number > high)
-    throw new InvalidArgumentError(`${what}: a whole number, ${low} to ${high}`)
-  return number
-}
 
 /** The text cut at a character, so its UTF-8 form is at most `bytes`. */
 const boundedText = (text: string, bytes: number) => {

@@ -42,12 +42,16 @@ notes from your folders, and notes you write here
 one note: its text, tags, what it links and what links it
 
 ```sh
-files notes show <note>
+files notes show <note> [options]
 ```
 
 | Argument | | What it is |
 |---|---|---|
 | `note` | required | note:<id>, document:<id>, or a file in a configured folder. |
+
+| Option | What it does |
+|---|---|
+| `--max-chars <n>` | characters of the text at most, 1–200000; the whole text without it. |
 
 **Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 15 more; every field: files commands info notes show
 

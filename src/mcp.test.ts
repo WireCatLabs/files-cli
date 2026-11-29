@@ -95,3 +95,26 @@ it("a denied command is offered as unavailable and refused before any request (W
     rmSync(file, { force: true })
   }
 })
+
+it("cuts a note's text at max_chars over MCP, says so, and steps to the whole text", async () => {
+  const added = await runCli(["personal", "notes", "add", "--text", "Harbour budget review. ".repeat(20), "--json"])
+  const ref = (added.json().item as { ref: string }).ref
+  const mcp = await mcpOverStdio((streams) =>
+    run(["personal", "mcp", "serve"], { tty: false, keyring: memoryKeyring(), ...streams }),
+  )
+  try {
+    const cut = await mcp.call("files_read", { command: "notes show", arguments: { note: ref, max_chars: 30 } })
+    expect(cut.isError).not.toBe(true)
+    expect(cut.body).toMatchObject({
+      item: { ref, text: "Harbour budget review. Harbour" },
+      missing: [{ field: "text", why: "cut at 30 of 459 characters by --max-chars" }],
+      meta: { complete: false },
+      next: [{ step: "show.whole", command: "notes show", args: { note: ref } }],
+    })
+    const whole = await mcp.call("files_read", { command: "notes show", arguments: { note: ref } })
+    expect(whole.body).toMatchObject({ item: { text: "Harbour budget review. ".repeat(20).trimEnd() } })
+    expect(whole.body).not.toHaveProperty("missing")
+  } finally {
+    expect(await mcp.close()).toBe(0)
+  }
+})

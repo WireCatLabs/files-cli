@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs"
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
+import { type StepDefinition, stepOf } from "@wirecat/cli-base/standards"
 import {
   contextEvidenceFingerprint,
   LOCAL_READ,
@@ -16,7 +17,7 @@ import { type Command, InvalidArgumentError } from "commander"
 import { answers, itemAnswer, listAnswer, withStore } from "../answer.js"
 import { isMcpRun } from "../author.js"
 import { loadConfig } from "../config.js"
-import { collect, positive } from "../options.js"
+import { between, collect, positive } from "../options.js"
 import { importNotesMap } from "../people/notes-map.js"
 import { subjectOf } from "../people/subject.js"
 import { refuseBareNumber } from "../refs.js"
@@ -82,6 +83,25 @@ const noteOf = async (store: MessageStore, env: NodeJS.ProcessEnv, reference: st
   return found
 }
 
+/** The top of wcat show --max-chars, so the two read a text alike. */
+const MAX_CHARS = 200_000
+
+const SHOW_WHOLE: StepDefinition = {
+  id: "show.whole",
+  kind: "command",
+  command: "notes show",
+  args: [{ name: "note", required: true }],
+  why: "the whole text of {note}",
+}
+
+/** Counted in code points, so a cut never splits a character. */
+const cutText = (text: string, maxChars: number | undefined) => {
+  const whole = Array.from(text)
+  return maxChars === undefined || whole.length <= maxChars
+    ? undefined
+    : { text: whole.slice(0, maxChars).join(""), length: whole.length }
+}
+
 const notesCommandDefinition = (program: Command, streams: Streams, env: NodeJS.ProcessEnv): void => {
   const { print } = answers(program, streams, env)
   // The note's own export_path says where it was written; a file edited since is left as it is, and said so.
@@ -100,8 +120,13 @@ const notesCommandDefinition = (program: Command, streams: Streams, env: NodeJS.
     .description("one note: its text, tags, what it links and what links it")
     .addHelpText("after", SAVE_HELP)
     .argument("<note>", "note:<id>, document:<id>, or a file in a configured folder")
-    .action(async (reference: string, options: { json?: boolean }) => {
-      const answer = await withNotes(async (store) => {
+    .option(
+      "--max-chars <n>",
+      `characters of the text at most, 1–${MAX_CHARS}; the whole text without it`,
+      between(1, MAX_CHARS, "--max-chars"),
+    )
+    .action(async (reference: string, options: { json?: boolean; maxChars?: number }) => {
+      const whole = await withNotes(async (store) => {
         const note = await noteOf(store, env, reference)
         const ref = note.ref
         return {
@@ -123,14 +148,23 @@ const notesCommandDefinition = (program: Command, streams: Streams, env: NodeJS.
           fingerprint: await citedFingerprint(store, ref),
         }
       })
+      const cut = cutText(whole.text, options.maxChars)
+      const answer = cut ? { ...whole, text: cut.text } : whole
+      // The note entity has no field for a cut, so the envelope says it: missing text, and a step to the rest.
+      const shortened = cut && {
+        next: [stepOf(SHOW_WHOLE, { args: { note: answer.ref } })],
+        missing: [{ field: "text", why: `cut at ${options.maxChars} of ${cut.length} characters by --max-chars` }],
+        meta: { complete: false },
+      }
       print(
         options.json,
-        itemAnswer(answer),
+        itemAnswer(answer, shortened),
         [
           `${answer.ref}  ${answer.path ?? answer.title ?? ""}`.trimEnd(),
           `  updated ${new Date(answer.updatedAt).toISOString().slice(0, 16).replace("T", " ")}${answer.tags.length ? `  tags: ${answer.tags.join(", ")}` : ""}`,
           "",
           answer.text,
+          ...(cut ? [`  … ${cut.length} characters in all`] : []),
           ...(answer.links.length
             ? ["", `links: ${answer.links.map(({ to, targetText }) => to ?? `${targetText} (not found)`).join(", ")}`]
             : []),
