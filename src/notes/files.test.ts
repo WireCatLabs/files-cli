@@ -1,6 +1,6 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join, relative } from "node:path"
+import { join, relative, sep } from "node:path"
 import { describe, expect, it } from "vitest"
 import { noteFiles, readMemoId } from "./files.js"
 
@@ -15,7 +15,7 @@ const folder = (paths: string[]): string => {
 
 const listed = (root: string, ignore?: string[]) =>
   noteFiles(root, ignore)
-    .map((path) => relative(root, path))
+    .map((path) => relative(root, path).split(sep).join("/"))
     .sort()
 
 describe("noteFiles", () => {

@@ -5,7 +5,10 @@ import { join } from "node:path"
 import { expect, it } from "vitest"
 import { unreadable, utf8Text, walk } from "./files.js"
 
-it("walks a folder in name order and says why it left each other entry out", async () => {
+// Windows has no FIFOs and no unreadable mode for chmod to set.
+const onPosix = it.skipIf(process.platform === "win32")
+
+onPosix("walks a folder in name order and says why it left each other entry out", async () => {
   const root = mkdtempSync(join(tmpdir(), "files-walk-"))
   const outside = mkdtempSync(join(tmpdir(), "files-walk-out-"))
   mkdirSync(join(root, "b", "c"), { recursive: true })
