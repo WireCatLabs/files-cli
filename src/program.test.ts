@@ -41,6 +41,27 @@ it("doctor answers without a config file", async () => {
   expect(json(out).item).toMatchObject({ config: { found: false, issues: [] }, profiles: [], read_only: null })
 })
 
+it("doctor fails on notes folders that overlap, are missing or have no id", async () => {
+  const dir = process.env.FILES_CONFIG_DIR ?? ""
+  const vault = join(dir, "..", "vault")
+  mkdirSync(join(vault, "inner"), { recursive: true })
+  mkdirSync(dir, { recursive: true })
+  const folders = [{ id: "a", path: vault }, join(vault, "inner"), { id: "b", path: join(dir, "..", "gone") }]
+  writeFileSync(join(dir, "config.json"), JSON.stringify({ defaults: { notes: { folders } } }))
+  try {
+    const { code, out, err } = await ran(["doctor", "--json"])
+    expect(code).toBe(1)
+    expect(json(out).item.problems).toEqual([
+      expect.objectContaining({ what: expect.stringContaining("overlap") }),
+      expect.objectContaining({ fix: `files folders add "${join(vault, "inner")}"` }),
+      expect.objectContaining({ what: expect.stringContaining("is missing") }),
+    ])
+    expect(err).toContain("files folders update <id> <new path>")
+  } finally {
+    rmSync(join(dir, "config.json"))
+  }
+})
+
 const withConfig = async (text: string, check: (config: unknown) => void) => {
   const dir = process.env.FILES_CONFIG_DIR ?? ""
   mkdirSync(dir, { recursive: true })

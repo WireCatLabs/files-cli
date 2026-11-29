@@ -20,6 +20,7 @@ import type { FetchPageOptions } from "@wirecat/cli-core/documents"
 import { Command } from "commander"
 import { trackAnswers } from "./answer.js"
 import { configuration } from "./config.js"
+import { notesFolderCheck } from "./doctor.js"
 import { declareOwnAnswers } from "./entities.js"
 import { IDENTITY, PACKAGE, SKILL } from "./identity.js"
 import type { Hear } from "./import/audio.js"
@@ -27,6 +28,7 @@ import { importCommand } from "./import/command.js"
 import { isInstalledCopy, migrateFromMemo } from "./migrate.js"
 import { notesCommand } from "./notes/command.js"
 import { foldersCommand } from "./notes/folders-command.js"
+import { noteLinksCommand } from "./people/command.js"
 import { searchCommand } from "./search.js"
 import { sourcesCommand } from "./sources/command.js"
 import { syncCommand } from "./sync.js"
@@ -70,6 +72,7 @@ const fileCommands = (options: FilesEnvironment): Command[] => {
   const keyring: KeyringStore | undefined = options.keyring
   const root = new Command(IDENTITY.command)
   notesCommand(root, streams, env)
+  noteLinksCommand(root, streams, env)
   foldersCommand(root, streams, env)
   sourcesCommand(root, streams, env, {
     ...(options.fetchPage ? { fetch: options.fetchPage } : {}),
@@ -105,7 +108,7 @@ export const definition = (options: FilesEnvironment = {}): ProgramDefinition =>
   commands: () => [
     ...fileCommands(options),
     commandsCommand(IDENTITY),
-    appDoctorCommand(IDENTITY, configuration, { packageName: PACKAGE }),
+    appDoctorCommand(IDENTITY, configuration, { packageName: PACKAGE, local: notesFolderCheck }),
     skillCommand(IDENTITY, SKILL),
     mcpCommand(),
     upgradeCommand(IDENTITY, PACKAGE, (command) => ({
