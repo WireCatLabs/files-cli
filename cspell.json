@@ -21,6 +21,7 @@
     "cli-memo",
     "bitrix24-cli",
     "Ollama",
-    "wcat"
+    "wcat",
+    "onnxruntime"
   ]
 }
