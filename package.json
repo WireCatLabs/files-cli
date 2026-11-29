@@ -1,6 +1,6 @@
 {
   "name": "@wirecat/files-cli",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Notes folders, Obsidian vaults, PDFs and transcripts for your AI agents, in the local store",
   "license": "Apache-2.0",
   "author": "Viacheslav Ptsarev",
