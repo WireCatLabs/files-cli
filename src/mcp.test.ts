@@ -114,6 +114,8 @@ it("cuts a note's text at max_chars over MCP, says so, and steps to the whole te
     const whole = await mcp.call("files_read", { command: "notes show", arguments: { note: ref } })
     expect(whole.body).toMatchObject({ item: { text: "Harbour budget review. ".repeat(20).trimEnd() } })
     expect(whole.body).not.toHaveProperty("missing")
+    const byRef = await mcp.call("files_read", { command: "notes show", arguments: { ref } })
+    expect(byRef.body).toMatchObject({ item: { ref } })
   } finally {
     expect(await mcp.close()).toBe(0)
   }

@@ -10,6 +10,7 @@ import {
   type MessageStore,
   type Note,
   queryTerms,
+  takesRef,
   termField,
   withQuery,
 } from "@wirecat/cli-core"
@@ -116,7 +117,8 @@ const notesCommandDefinition = (program: Command, streams: Streams, env: NodeJS.
     })
   const notes = program.command("notes").description("notes from your folders, and notes you write here")
 
-  annotate(notes.command("show"), { effects: LOCAL_READ, output: { entity: "note" } })
+  // Over MCP an agent passes the reference a search hit gave as `ref`, as it does to cli-core's show commands.
+  annotate(takesRef(notes.command("show")), { effects: LOCAL_READ, output: { entity: "note" } })
     .description("one note: its text, tags, what it links and what links it")
     .addHelpText("after", SAVE_HELP)
     .argument("<note>", "note:<id>, document:<id>, or a file in a configured folder")
