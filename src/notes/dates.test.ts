@@ -48,6 +48,7 @@ describe("note dates", () => {
       "standup.md": "2026-07-30T08:15:00.000Z",
       "broken.md": AUGUST.toISOString(),
     })
+    await store.searchIndex.upkeep()
     const [hit] = (await searchNotesQuery(store, { text: "critique", limit: 5 })).items
     expect(hit?.at).toBe(AUGUST.toISOString())
   })

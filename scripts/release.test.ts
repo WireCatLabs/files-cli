@@ -124,13 +124,13 @@ esac`
   }
 }
 
-it("raises a taken version to the level its changes/ fragments need: an Added is a minor", () => {
-  const { run, branches, show } = raised("### Added\n\n- **Pages.** Pages are written.\n")
+it("raises a taken version to the level its changes/ fragments need: a break is a minor", () => {
+  const { run, branches, show } = raised("### Removed\n\n- **Pages.** Pages are no longer written.\n")
   expect(run.stdout).toContain("0.1.2 is already on npm — publishing 0.2.0 instead")
   expect(branches).toContain("release/0.2.0")
   expect(JSON.parse(show("release/0.2.0", "package.json")).version).toBe("0.2.0")
   expect(show("release/0.2.0", "src/version.ts")).toContain('VERSION = "0.2.0"')
-  expect(show("release/0.2.0", "CHANGELOG.md")).toMatch(/## 0\.2\.0 — [\d.]+\n\n### Added\n\n- \*\*Pages\.\*\*/)
+  expect(show("release/0.2.0", "CHANGELOG.md")).toMatch(/## 0\.2\.0 — [\d.]+\n\n### Removed\n\n- \*\*Pages\.\*\*/)
 })
 
 it("keeps a patch for fragments that only fix", () => {
@@ -141,13 +141,13 @@ it("keeps a patch for fragments that only fix", () => {
 
 it("raises a version dated by hand when the fragments merged since need more", () => {
   const { run, branches, show } = raised(
-    "### Added\n\n- **Pages.** Pages are written.\n",
+    "### Removed\n\n- **Pages.** Pages are no longer written.\n",
     "## 0.1.3 — 20.11.2026\n\n### Fixed\n\n- **Two.** Another fix.\n\n",
   )
   expect(run.stdout).toContain("the changes/ fragments need 0.2.0 — publishing it instead of 0.1.3")
   expect(branches).toContain("release/0.2.0")
   expect(JSON.parse(show("release/0.2.0", "package.json")).version).toBe("0.2.0")
-  expect(show("release/0.2.0", "CHANGELOG.md")).toMatch(/## 0\.2\.0 — 20\.11\.2026\n\n### Added[\s\S]*### Fixed/)
+  expect(show("release/0.2.0", "CHANGELOG.md")).toMatch(/## 0\.2\.0 — 20\.11\.2026\n\n### Fixed[\s\S]*### Removed/)
 })
 
 it("leaves the tests to release.yml and runs the other checks before it starts the release run", () => {
@@ -164,7 +164,7 @@ it("leaves the tests to release.yml and runs the other checks before it starts t
 })
 
 it("stops a raised version that has no live check of its own before it starts the release run", () => {
-  const { run, ghCalls } = raised("### Added\n\n- **Pages.** Pages are written.\n", "", "pnpm lint", true)
+  const { run, ghCalls } = raised("### Removed\n\n- **Pages.** Pages are no longer written.\n", "", "pnpm lint", true)
   expect(run.stdout).toContain("publishing 0.2.0 instead")
   expect(run.stderr).toContain("no live check recorded for 0.2.0")
   expect(run.status).not.toBe(0)
