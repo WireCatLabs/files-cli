@@ -2,6 +2,14 @@
 
 Notable changes to `@wirecat/files-cli`. One section per version, newest first.
 
+## 0.5.0 — 30.11.2026
+
+### Fixed
+
+- **An agent can open a note by the `ref` a search hit gave it.** Over MCP, `notes show` now takes `ref` in place of
+  `note`, as the show commands of cli-core already do. The command line keeps its plain argument. Built on
+  @wirecat/cli-core 3.5.1 (was 3.4.0), whose `takesRef` makes this possible.
+
 ## 0.4.0 — 29.11.2026
 
 ### Fixed
