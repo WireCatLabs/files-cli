@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, symlinkSync, truncateSync, utimesSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, realpathSync, symlinkSync, truncateSync, utimesSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Readable } from "node:stream"
@@ -380,4 +380,75 @@ it("hears a recording up to 2 GiB and skips a larger one before reading it", asy
   const answer = await f.run(["import", f.folder, ...ACCOUNT, "--transcribe"], {}, hear)
   expect(answer.skipped).toEqual([{ path: "long.mp3", reason: "larger than 2 GiB" }])
   expect(hear).not.toHaveBeenCalled()
+})
+
+it("skips a known export with the command that reads it, and keeps WhatsApp and other CSVs as documents", async () => {
+  const f = setUp()
+  const exports = join(f.folder, "exports")
+  mkdirSync(join(exports, "linkedin"), { recursive: true })
+  const account = {
+    about: "Here is the data you requested.",
+    personal_information: { user_id: 1001, first_name: "Mira" },
+    chats: { about: "This page lists all chats from this export.", list: [{ name: "Ivo Tamm", messages: [] }] },
+  }
+  writeFileSync(join(exports, "result.json"), JSON.stringify(account, null, 1))
+  const chat = { name: "Ivo Tamm", type: "personal_chat", id: 4401, messages: [{ id: 1, type: "message" }] }
+  writeFileSync(join(exports, "chat.json"), `﻿${JSON.stringify(chat, null, 1)}`)
+  writeFileSync(
+    join(exports, "envelope.json"),
+    JSON.stringify({ schema_version: 1, source: { provider: "import", account: "x" }, records: [] }),
+  )
+  writeFileSync(join(exports, "team.ics"), "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n")
+  writeFileSync(join(exports, "mira.vcf"), "BEGIN:VCARD\nVERSION:3.0\nFN:Mira Kask\nEND:VCARD\n")
+  writeFileSync(
+    join(exports, "linkedin", "Connections.csv"),
+    'Notes:\n"When exporting your connection data, you may notice that some of the email addresses are missing."\n\n' +
+      "First Name,Last Name,URL,Email Address,Company,Position,Connected On\n" +
+      "Mira,Kask,https://www.linkedin.com/in/mira-kask,mira@acme-test.org,Acme,Buyer,01 Dec 2026\n",
+  )
+  writeFileSync(join(exports, "linkedin", "Invitations.csv"), "From,To,Sent At,Message\nMira Kask,Ivo Tamm,x,Hello\n")
+  writeFileSync(join(exports, "WhatsApp Chat with Ivo.txt"), "[1/12/26, 09:00:00] Ivo Tamm: The crane is due Friday.\n")
+  writeFileSync(join(exports, "app.json"), JSON.stringify({ settings: { chats: { about: "x", list: [] } } }))
+  writeFileSync(join(exports, "minutes.csv"), "Notes: board meeting\nTopic,Owner\nBudget,Mira Kask\n")
+
+  const answer = await f.run(["import", exports, ...ACCOUNT, "--dry-run"])
+  expect(answer).toMatchObject({ created: 3, files: 3 })
+  const hint = (name: string) => (answer.skipped as { path: string; reason: string }[]).find((one) => one.path === name)
+  expect(hint("result.json")?.reason).toMatch(/^a Telegram Desktop export: tg <profile> import \/.*\/result\.json$/)
+  expect(hint("chat.json")?.reason).toMatch(/^a Telegram Desktop export: tg <profile> import \/.*\/chat\.json$/)
+  expect(hint("envelope.json")?.reason).toContain("a records file is imported on its own")
+  expect(hint("team.ics")?.reason).toMatch(/^a calendar: wcat records import \/.*\/team\.ics --account import:<name>$/)
+  expect(hint("mira.vcf")?.reason).toMatch(/^contacts: wcat records import \/.*\/mira\.vcf --account import:<name>$/)
+  expect(hint("linkedin/Connections.csv")?.reason).toMatch(
+    /^LinkedIn connections: wcat records import \/.*\/linkedin --account import:linkedin$/,
+  )
+  expect(hint("app.json")?.reason).toContain("a records file is imported on its own")
+  expect(answer.skipped).toHaveLength(7)
+})
+
+it("skips a Telegram export or LinkedIn connections given alone instead of refusing them", async () => {
+  const f = setUp()
+  mkdirSync(join(f.dir, "Telegram Desktop"))
+  const result = join(f.dir, "Telegram Desktop", "result.json")
+  writeFileSync(result, JSON.stringify({ type: "saved_messages", id: 77, messages: [] }))
+  const alone = await f.run(["import", result, ...ACCOUNT])
+  expect(alone).toMatchObject({ created: 0, errors: [], files: 0 })
+  expect(alone.skipped).toEqual([
+    { path: "result.json", reason: `a Telegram Desktop export: tg <profile> import '${realpathSync(result)}'` },
+  ])
+
+  const connections = join(f.dir, "Connections.csv")
+  writeFileSync(connections, "Notes:\nx\n\nFirst Name,Last Name,URL\nIvo,Tamm,https://www.linkedin.com/in/ivo\n")
+  expect((await f.run(["import", connections, ...ACCOUNT])).skipped).toEqual([
+    {
+      path: "Connections.csv",
+      reason: `LinkedIn connections: wcat records import ${realpathSync(connections)} --account import:linkedin`,
+    },
+  ])
+
+  const streams = captureStreams()
+  await programFor({ streams, env: f.env })
+    .exitOverride()
+    .parseAsync(["import", result, ...ACCOUNT], { from: "user" })
+  expect(streams.stdout.join("")).toContain("skipped result.json: a Telegram Desktop export: tg <profile> import '")
 })
