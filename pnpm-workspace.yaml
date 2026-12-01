@@ -9,4 +9,6 @@ overrides:
   katex: ^0.18.2
   # markdownlint 0.42.0 (its latest) pins re2js 2.8.6 exactly (GHSA-gg6h-894w-4m9c).
   markdownlint>re2js: 2.8.7
-  "@wirecat/cli-core": 3.6.3-dev
+  # @wirecat/cli-testing → @modelcontextprotocol/client pulls cross-spawn 7.0.x (GHSA-ghv9-86vm-4v8m, dev only).
+  "cross-spawn@<7.1.0": 7.1.2
+  "@wirecat/cli-core": 3.8.7-dev
