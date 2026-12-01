@@ -414,17 +414,26 @@ it("skips a known export with the command that reads it, and keeps WhatsApp and 
   const answer = await f.run(["import", exports, ...ACCOUNT, "--dry-run"])
   expect(answer).toMatchObject({ created: 3, files: 3 })
   const hint = (name: string) => (answer.skipped as { path: string; reason: string }[]).find((one) => one.path === name)
-  expect(hint("result.json")?.reason).toMatch(/^a Telegram Desktop export: tg <profile> import \/.*\/result\.json$/)
-  expect(hint("chat.json")?.reason).toMatch(/^a Telegram Desktop export: tg <profile> import \/.*\/chat\.json$/)
+  expect(hint("result.json")?.reason).toMatch(
+    /^a Telegram Desktop export: tg <profile> import '?.*[\\/]result\.json'?$/,
+  )
+  expect(hint("chat.json")?.reason).toMatch(/^a Telegram Desktop export: tg <profile> import '?.*[\\/]chat\.json'?$/)
   expect(hint("envelope.json")?.reason).toContain("a records file is imported on its own")
-  expect(hint("team.ics")?.reason).toMatch(/^a calendar: wcat records import \/.*\/team\.ics --account import:<name>$/)
-  expect(hint("mira.vcf")?.reason).toMatch(/^contacts: wcat records import \/.*\/mira\.vcf --account import:<name>$/)
+  expect(hint("team.ics")?.reason).toMatch(
+    /^a calendar: wcat records import '?.*[\\/]team\.ics'? --account import:<name>$/,
+  )
+  expect(hint("mira.vcf")?.reason).toMatch(
+    /^contacts: wcat records import '?.*[\\/]mira\.vcf'? --account import:<name>$/,
+  )
   expect(hint("linkedin/Connections.csv")?.reason).toMatch(
-    /^LinkedIn connections: wcat records import \/.*\/linkedin --account import:linkedin$/,
+    /^LinkedIn connections: wcat records import '?.*[\\/]linkedin'? --account import:linkedin$/,
   )
   expect(hint("app.json")?.reason).toContain("a records file is imported on its own")
   expect(answer.skipped).toHaveLength(7)
 })
+
+// A Windows path holds backslashes, so the hint quotes it there and not on Linux or macOS.
+const shellWord = (path: string) => (/^[\w@%+=:,./-]+$/.test(path) ? path : `'${path}'`)
 
 it("skips a Telegram export or LinkedIn connections given alone instead of refusing them", async () => {
   const f = setUp()
@@ -434,7 +443,7 @@ it("skips a Telegram export or LinkedIn connections given alone instead of refus
   const alone = await f.run(["import", result, ...ACCOUNT])
   expect(alone).toMatchObject({ created: 0, errors: [], files: 0 })
   expect(alone.skipped).toEqual([
-    { path: "result.json", reason: `a Telegram Desktop export: tg <profile> import '${realpathSync(result)}'` },
+    { path: "result.json", reason: `a Telegram Desktop export: tg <profile> import '${realpathSync.native(result)}'` },
   ])
 
   const connections = join(f.dir, "Connections.csv")
@@ -442,7 +451,7 @@ it("skips a Telegram export or LinkedIn connections given alone instead of refus
   expect((await f.run(["import", connections, ...ACCOUNT])).skipped).toEqual([
     {
       path: "Connections.csv",
-      reason: `LinkedIn connections: wcat records import ${realpathSync(connections)} --account import:linkedin`,
+      reason: `LinkedIn connections: wcat records import ${shellWord(realpathSync.native(connections))} --account import:linkedin`,
     },
   ])
 
