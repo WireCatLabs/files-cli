@@ -2,6 +2,29 @@
 
 Notable changes to `@wirecat/files-cli`. One section per version, newest first.
 
+## 0.6.1 — 01.12.2026
+
+### Added
+
+- **`files import` names the command that reads a known export.** A Telegram Desktop `result.json`, an `.ics`
+  calendar, a `.vcf` and LinkedIn's `Connections.csv` are skipped with `tg <profile> import <file>` or `wcat records
+  import … --account import:<name>` as the reason, in place of "no reader" or a records file's refusal. files knows
+  them by the start of the file, read on this computer. Other CSVs and a WhatsApp `.txt` are still documents.
+  [Exports of other apps](docs/import.md#exports-of-other-apps).
+
+### Fixed
+
+- **Built on @wirecat/cli-core 3.8.10** (was 3.8.7).
+- **`bin/release` follows a published version with a patch.** It stepped a published `x.y.0` to the next minor, so
+  after one minor every release was a minor even with only `Added` and `Fixed` entries. Now `0.2.0` on npm is followed
+  by `0.2.1`; a break still raises the minor. `bin/release --minor` raises the minor on purpose.
+
+### Security
+
+- **Built on @wirecat/cli-core 3.8.7 and @wirecat/cli-base 3.1.7** (were 3.6.3 and 3.1.4). cli-base 3.1.7's
+  cross-spawn 7.1.0 is past GHSA-ghv9-86vm-4v8m (critical). The release audit installs the packed package with npm,
+  where a pnpm override does not reach. `files --help` now lists HubSpot among the tools it works with.
+
 ## 0.6.0 — 30.11.2026
 
 ### Added
