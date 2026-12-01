@@ -45,22 +45,24 @@ files of the same name from different folders are one document: import their fol
 ## Exports of other apps
 
 Some exports hold messages, events or contacts, not documents. files does not import them: it skips each one and the
-reason under `skipped`, in the text answer and in `--json`, names the command that reads it, with the file's full path.
-files knows them by the start of the file, read on this computer. A file that does not start the way the export does
+reason under `skipped`, in the text answer and in `--json`, names the command that reads it, with the file's full path,
+quoted when it holds a space. files knows them by the start of the file, read on this computer. A file that does not start the way the export does
 is treated as any other file of its type.
 
 | Export | Known by | The reason names |
 |---|---|---|
-| Telegram Desktop `result.json`, in JSON | `chats` holding `list`, or one chat's `type`, `id` and `messages` | `tg <profile> import <file>` |
+| Telegram Desktop `result.json`, in JSON | `about` and then a section such as `personal_information` or `chats`, or one chat's `type`, `id` and `messages` | `tg <profile> import <file>` |
 | A calendar, `.ics` | `BEGIN:VCALENDAR` | `wcat records import <file> --account import:<name>` |
 | Contacts, `.vcf` | `BEGIN:VCARD` | `wcat records import <file> --account import:<name>` |
-| LinkedIn connections, a `.csv` | A first line `Notes:` and the header `First Name,Last Name,URL` | `wcat records import <its folder> --account import:linkedin` |
+| LinkedIn connections, a `.csv` | A first line `Notes:` and the header `First Name,Last Name,URL` | `wcat records import <its folder> --account import:linkedin`, or the file itself when no `messages.csv`, `Profile.csv` or `Invitations.csv` sits beside it |
 
 - **The profile and the account name are yours to fill in.** files never picks one.
 - **Only the connections of a LinkedIn archive are skipped.** Its other CSVs, such as `messages.csv`, are documents as
   any CSV is. `wcat records import` reads the whole archive, messages included, so import the archive with one of
   the two, not both, or the same words are kept twice.
 - **A WhatsApp chat `.txt` is a document**, as any text file is.
+- **A file imported as a document before stays.** files keeps a document whose file it no longer imports; delete it
+  with a `delete` record ([Custom integrations](#custom-integrations)).
 - A Telegram export given alone is skipped the same way, not refused as a records file. A file from stdin (`-`) is
   always read as records.
 
