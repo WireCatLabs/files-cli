@@ -18,7 +18,7 @@ import {
   unreadable,
   walk,
 } from "./files.js"
-import { RECORDS_FILES, readerOf } from "./readers.js"
+import { exportHintOf, RECORDS_FILES, readerOf } from "./readers.js"
 
 const errnoOf = (error: unknown) =>
   typeof error === "object" && error !== null && "code" in error ? String(error.code) : undefined
@@ -116,7 +116,7 @@ const folderImport = async (
   async function* lines(): AsyncIterable<string> {
     yield JSON.stringify({ schema_version: 1, source: { provider, account, batch_id: batch } })
     for (const file of found.files) {
-      const reader = readerOf(file, heard)
+      const reader = await readerOf(file, heard).catch(unreadable)
       if (typeof reader === "string") {
         skipped.push({ path: file.relative, reason: reader })
         continue
@@ -143,6 +143,13 @@ const folderImport = async (
     files--
   }
   return { ...receipt, errors: receipt.errors.filter((one) => !secret(one)), by, files, skipped, cut }
+}
+
+/** A known export given alone takes the folder path, which skips it with the command that reads it. */
+const isKnownExport = async (path: string) => {
+  const found = await walk(path).catch(() => undefined)
+  const [file] = found?.files ?? []
+  return file !== undefined && (await exportHintOf(file).catch(() => undefined)) !== undefined
 }
 
 export const importText = (receipt: ImportReceipt): string =>
@@ -202,8 +209,11 @@ export const importCommand = (
         const onIssue = (issue: Parameters<typeof receiptText>[0]["errors"][number]) =>
           streams.diagnostic(`refused ${issue.pointer || "/"} · ${issue.message} (${issue.code})\n`)
         const lower = path.toLowerCase()
+        const records =
+          path === "-" ||
+          ([...RECORDS_FILES].some((extension) => lower.endsWith(extension)) && !(await isKnownExport(path)))
         const receipt: ImportReceipt = await withStore(env, async (store) =>
-          path === "-" || [...RECORDS_FILES].some((extension) => lower.endsWith(extension))
+          records
             ? {
                 ...(await importRecords(store, {
                   file: path,

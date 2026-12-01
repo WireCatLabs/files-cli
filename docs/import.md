@@ -33,13 +33,36 @@ refused (`record.provider-not-imported`): its own sync owns it. Keep one account
 | `.vtt`, `.srt` | A transcript: one `Name: text` line per turn, as [Sources you add by hand](sources.md#add-a-source) keeps it. The timings and speakers go to `metadata.transcript` |
 | `.wav`, `.mp3`, `.m4a`, `.ogg`, `.opus`, `.flac` | With `--transcribe`, what was said, heard on this computer ([Recordings](#recordings)); without it the recording is skipped |
 | `.json`, `.jsonl` given on its own | Records, as `wcat records import` reads them ([Custom integrations](#custom-integrations)) |
+| A known export: Telegram, a calendar, contacts, LinkedIn connections | Skipped, with the command that reads it ([Exports of other apps](#exports-of-other-apps)) |
 
 files walks the folder and its subfolders. It leaves out names that start with `.` (`.git`, `.obsidian`). The answer
-lists every other file it did not import under `skipped`, with the reason: a file type it has no reader for, a file
-that is not UTF-8 text, an empty file, or a symbolic link.
+lists every other file it did not import under `skipped`, with the reason: a file type it has no reader for, a known
+export another command reads, a file that is not UTF-8 text, an empty file, or a symbolic link.
 
 One `.txt` or `.md` file may be given instead of a folder. Its document is keyed by the file's name alone, so two
 files of the same name from different folders are one document: import their folder instead.
+
+## Exports of other apps
+
+Some exports hold messages, events or contacts, not documents. files does not import them: it skips each one and the
+reason under `skipped`, in the text answer and in `--json`, names the command that reads it, with the file's full path.
+files knows them by the start of the file, read on this computer. A file that does not start the way the export does
+is treated as any other file of its type.
+
+| Export | Known by | The reason names |
+|---|---|---|
+| Telegram Desktop `result.json`, in JSON | `chats` holding `list`, or one chat's `type`, `id` and `messages` | `tg <profile> import <file>` |
+| A calendar, `.ics` | `BEGIN:VCALENDAR` | `wcat records import <file> --account import:<name>` |
+| Contacts, `.vcf` | `BEGIN:VCARD` | `wcat records import <file> --account import:<name>` |
+| LinkedIn connections, a `.csv` | A first line `Notes:` and the header `First Name,Last Name,URL` | `wcat records import <its folder> --account import:linkedin` |
+
+- **The profile and the account name are yours to fill in.** files never picks one.
+- **Only the connections of a LinkedIn archive are skipped.** Its other CSVs, such as `messages.csv`, are documents as
+  any CSV is. `wcat records import` reads the whole archive, messages included, so import the archive with one of
+  the two, not both, or the same words are kept twice.
+- **A WhatsApp chat `.txt` is a document**, as any text file is.
+- A Telegram export given alone is skipped the same way, not refused as a records file. A file from stdin (`-`) is
+  always read as records.
 
 ## Recordings
 
