@@ -23,7 +23,13 @@ const stub = (dir: string, name: string, body: string) => {
 
 // npm has 0.1.2, so bin/release raises the version through a pull request. gh refuses to open it, which stops the run
 // right after the release branch is pushed, before anything could publish.
-const raised = (fragment: string, dated = "", releaseCheck = "", liveChecked = false) => {
+const raised = (
+  fragment: string,
+  dated = "",
+  releaseCheck = "",
+  liveChecked = false,
+  { taken = "0.1.2", args = [] as string[] } = {},
+) => {
   const work = mkdtempSync(join(tmpdir(), "release-level-"))
   dirs.push(work)
   const origin = join(work, "origin.git")
@@ -48,17 +54,17 @@ const raised = (fragment: string, dated = "", releaseCheck = "", liveChecked = f
     `${JSON.stringify(
       {
         name: "@example/acme-cli",
-        version: dated ? "0.1.3" : "0.1.2",
+        version: dated ? "0.1.3" : taken,
         ...(releaseCheck && { scripts: { "release:check": releaseCheck } }),
       },
       null,
       2,
     )}\n`,
   )
-  writeFileSync(join(repo, "src/version.ts"), `export const VERSION = "${dated ? "0.1.3" : "0.1.2"}"\n`)
+  writeFileSync(join(repo, "src/version.ts"), `export const VERSION = "${dated ? "0.1.3" : taken}"\n`)
   writeFileSync(
     join(repo, "CHANGELOG.md"),
-    `# Changelog\n\n${dated}## 0.1.2 — 19.11.2026\n\n### Fixed\n\n- **One.** A fix.\n`,
+    `# Changelog\n\n${dated}## ${taken} — 19.11.2026\n\n### Fixed\n\n- **One.** A fix.\n`,
   )
   writeFileSync(join(repo, "changes/.keep"), "")
   if (fragment) writeFileSync(join(repo, "changes/feat-pages.md"), fragment)
@@ -70,8 +76,8 @@ const raised = (fragment: string, dated = "", releaseCheck = "", liveChecked = f
     git(repo, "add", "-A")
     git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "live check")
   }
-  git(repo, "tag", "v0.1.2")
-  git(repo, "push", "-q", "origin", "main", "v0.1.2")
+  git(repo, "tag", `v${taken}`)
+  git(repo, "push", "-q", "origin", "main", `v${taken}`)
 
   stub(
     stubs,
@@ -81,7 +87,7 @@ const raised = (fragment: string, dated = "", releaseCheck = "", liveChecked = f
   stub(
     stubs,
     "npm",
-    'case "$*" in\n  *" versions "*) echo \'["0.1.2"]\' ;;\n  "view @example/acme-cli version "*|"view @example/acme-cli@0.1.2 version "*) echo 0.1.2 ;;\n  *) exit 1 ;;\nesac',
+    `case "$*" in\n  *" versions "*) echo '["${taken}"]' ;;\n  "view @example/acme-cli version "*|"view @example/acme-cli@${taken} version "*) echo ${taken} ;;\n  *) exit 1 ;;\nesac`,
   )
   // With a live record, gh lands the version pull request, so the run goes on to what follows the raise.
   stub(
@@ -99,7 +105,7 @@ case "$*" in
 esac`
       : "exit 1",
   )
-  const run = spawnSync("sh", ["bin/release"], {
+  const run = spawnSync("sh", ["bin/release", ...args], {
     cwd: repo,
     encoding: "utf8",
     env: {
@@ -137,6 +143,19 @@ it("keeps a patch for fragments that only fix", () => {
   const { run, branches } = raised("### Fixed\n\n- **Two.** Another fix.\n")
   expect(run.stdout).toContain("publishing 0.1.3 instead")
   expect(branches).toContain("release/0.1.3")
+})
+
+it("follows a taken x.y.0 with a patch when the fragments only add", () => {
+  const { run, branches } = raised("### Added\n\n- **Pages.** Pages are written.\n", "", "", false, { taken: "0.2.0" })
+  expect(run.stdout).toContain("0.2.0 is already on npm — publishing 0.2.1 instead")
+  expect(branches).toContain("release/0.2.1")
+})
+
+it("raises the minor for an addition only with --minor", () => {
+  const fragment = "### Added\n\n- **Pages.** Pages are written.\n"
+  const { run, branches } = raised(fragment, "", "", false, { taken: "0.2.0", args: ["--minor"] })
+  expect(run.stdout).toContain("0.2.0 is already on npm — publishing 0.3.0 instead")
+  expect(branches).toContain("release/0.3.0")
 })
 
 it("raises a version dated by hand when the fragments merged since need more", () => {

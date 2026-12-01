@@ -25,10 +25,11 @@ The rules are the handbook's [Releases page](../../../../node_modules/@wirecat/c
 6. **The fresh audit.** Start a new subagent that has none of your context, and give it the prompt in
    [fresh-audit.md](fresh-audit.md) as written. Put its report in the release pull request. Fix each gap in this
    repository there, or list it as a follow-up; take a gap in the handbook to cli-base.
-7. **The version.** `npm view @wirecat/files-cli version` is what is published. The changelog picks the level, and
-   before `1.0.0` this narrows `WC-REL-7`: a section with `Changed — may break callers` or `Removed` raises the minor
-   (`0.1.8` to `0.2.0`), and so does one with `Added`; only a section of `Fixed`, `Security` or docs raises the patch.
-   From `1.0.0`, a breaking change raises the major. `pnpm version:check` refuses a dated section whose number is
+7. **The version.** `npm view @wirecat/files-cli version` is what is published. Most releases are a patch
+   (`WC-REL-7`): the next free number on npm is a patch whatever the published one looks like (`0.2.0` is followed by
+   `0.2.1`), and `Added`, `Fixed`, `Security` and docs keep it a patch. Only a section with
+   `Changed — may break callers` or `Removed` raises the minor (`0.1.8` to `0.2.0`); a major only when the owner says
+   so. For a deliberate minor the owner runs `bin/release --minor`. `pnpm version:check` refuses a dated section whose number is
    raised less than its headings need, and when `bin/release` moves to the next free number on npm it raises that
    number to the level the headings need. Set the next version in `package.json`, run `pnpm version:sync`, date the
    section as `## <version> — DD.MM.YYYY`, run `pnpm release:check` again, and commit.

@@ -7,6 +7,7 @@
 #   bin/release           # publishes from GitHub Actions (.github/workflows/release.yml, npm trusted publishing)
 #   bin/release --local   # publishes from this computer: NPM_TOKEN if exported, else the keyring, else `npm login`
 #   bin/release --first   # --local for a package npm has never seen, then says how to set npm trusted publishing
+#   bin/release --minor   # raises the minor even when the changelog needs only a patch (WC-REL-7)
 #
 # The keyring is read only when NPM_KEYRING_ACCOUNT names the account the token is stored under
 # (`secret-tool store --label=npm service npm account <account>`); unset, the keyring is skipped. Set, a failed
@@ -22,11 +23,13 @@ unset NPM_TOKEN
 
 mode=ci
 first=""
+minor=""
 for arg; do
   case "$arg" in
     --local) mode=local ;;
     --first) mode=local first=1 ;;
-    *) echo "usage: bin/release [--local | --first]" >&2; exit 2 ;;
+    --minor) minor=1 ;;
+    *) echo "usage: bin/release [--local | --first] [--minor]" >&2; exit 2 ;;
   esac
 done
 
@@ -137,19 +140,34 @@ renumber() {
     else swap("CHANGELOG.md", `\n## ${o} — `, `\n## ${n} — `)' "$1" "$2" "$3"
 }
 
+# bin/release --minor: the next minor above npm's latest, unless the version is already higher.
+at_least_minor() {
+  [ -n "$minor" ] || { echo "$1"; return; }
+  node -p 'const [v, l] = process.argv.slice(1).map((s) => s.split(".").map(Number))
+    const m = [l[0], l[1] + 1, 0]
+    const out = (v[0] - m[0] || v[1] - m[1] || v[2] - m[2]) >= 0 ? v : m
+    out.join(".")' "$1" "${latest:-$1}"
+}
+
 # Two sessions preparing the same number is normal; the second takes the next free one.
 latest=$(npm view "$package" version --prefer-online 2>/dev/null || true)
 versions=$(npm view "$package" versions --json --prefer-online 2>/dev/null || true)
-next=$(pnpm exec cli-dev next-version "$version" "$latest" "$versions")
+# A taken version is followed by its patch: cli-dev next-version up to cli-base 3.1.5 stepped a taken x.y.0 to the next
+# minor, so after one minor every release was one (WC-REL-7).
+want=$version
+if published && [ "${version#*-}" = "$version" ]; then
+  want=$(node -p 'const [a, b, c] = process.argv[1].split(".").map(Number); `${a}.${b}.${c + 1}`' "$version")
+fi
+next=$(pnpm exec cli-dev next-version "$want" "$latest" "$versions")
 fragments=$(find changes -maxdepth 1 -type f -name '*.md' ! -name README.md 2>/dev/null | wc -l)
 if [ "$next" != "$version" ]; then
   taken=""
   if published; then taken=1; why="$version is already on npm"; else why="$version is not above npm's latest $latest"; fi
   renumber "$version" "$next" "$taken"
   pnpm exec cli-dev changelog fragments --collect "$next"
-  # next-version keeps the level of the version it raises; the section, with the fragments now in it, may need more:
-  # an Added is a minor.
-  levelled=$(pnpm exec cli-dev changelog level --next "$next")
+  # next-version gives a patch; the section, with the fragments now in it, may need more: a break is a minor, and so is
+  # --minor.
+  levelled=$(at_least_minor "$(pnpm exec cli-dev changelog level --next "$next")")
   if [ "$levelled" != "$next" ]; then
     levelled=$(pnpm exec cli-dev next-version "$levelled" "$latest" "$versions")
     renumber "$next" "$levelled" ""
@@ -168,7 +186,7 @@ The release pull request of $version recorded the checks; this one changes only 
 elif [ "$fragments" -gt 0 ]; then
   # The version was dated by hand; fragments merged since then still belong to it, and may need a higher level.
   pnpm exec cli-dev changelog fragments --collect "$version"
-  levelled=$(pnpm exec cli-dev changelog level --next "$version")
+  levelled=$(at_least_minor "$(pnpm exec cli-dev changelog level --next "$version")")
   if [ "$levelled" != "$version" ]; then
     levelled=$(pnpm exec cli-dev next-version "$levelled" "$latest" "$versions")
     renumber "$version" "$levelled" ""
