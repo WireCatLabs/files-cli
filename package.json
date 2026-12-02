@@ -60,7 +60,7 @@
   },
   "dependencies": {
     "@wirecat/cli-base": "3.1.7",
-    "@wirecat/cli-core": "3.8.10",
+    "@wirecat/cli-core": "3.8.13",
     "commander": "15.0.0",
     "valibot": "1.5.0",
     "yaml": "2.9.1"

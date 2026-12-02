@@ -35,6 +35,7 @@ const OWN_FIELDS: Readonly<Record<string, readonly string[]>> = {
     "files",
     "skipped",
     "cut",
+    "subject",
   ],
   notes_folder: ["id", "name", "path", "format", "kept_by"],
   person_note_links: ["person", "name", "files"],

@@ -461,3 +461,121 @@ it("skips a Telegram export or LinkedIn connections given alone instead of refus
     .parseAsync(["import", result, ...ACCOUNT], { from: "user" })
   expect(streams.stdout.join("")).toContain("skipped result.json: a Telegram Desktop export: tg <profile> import '")
 })
+
+it("ties a company's folder to it with --subject: the owner's profile lists it with its path, once", async () => {
+  const f = setUp()
+  const store = await openStore({ env: f.env })
+  const northwind = await store.knowledge.addOrganization({ kind: "company", name: "Northwind Test", scope: "work" })
+  await store.knowledge.setOwnOrganization(northwind.ref, true)
+  await store.close()
+
+  expect(await f.run(["import", f.folder, ...ACCOUNT, "--subject", northwind.ref, "--dry-run"])).toMatchObject({
+    dry_run: true,
+    subject: northwind.ref,
+  })
+  const first = await f.run(["import", f.folder, ...ACCOUNT, "--subject", northwind.ref])
+  expect(first).toMatchObject({ created: 2, subject: northwind.ref })
+  await f.run(["import", f.folder, ...ACCOUNT, "--subject", northwind.ref])
+
+  const after = await openStore({ env: f.env })
+  try {
+    const profile = await after.knowledge.ownerProfile()
+    expect(profile.folders).toEqual([])
+    expect(profile.companies).toEqual([
+      expect.objectContaining({
+        ref: northwind.ref,
+        folders: [expect.objectContaining({ source: "import:my-notes", path: f.folder, documents: 2 })],
+      }),
+    ])
+    const account = (await after.accounts.storedAccounts()).find(({ account }) => account === "my-notes")
+    expect(account).toMatchObject({ scope: "work" })
+    expect(await after.notes.links({ from: `folder:${account?.id}` })).toEqual([
+      expect.objectContaining({ to: northwind.ref, kind: "about", role: "profile", confirmed: true }),
+    ])
+  } finally {
+    await after.close()
+  }
+})
+
+it("ties a folder about the owner to the owner, and keeps the account's scope", async () => {
+  const f = setUp()
+  const store = await openStore({ env: f.env })
+  const me = (await store.knowledge.ownerProfile()).person.ref
+  await store.close()
+  await f.run(["import", f.folder, ...ACCOUNT, "--subject", me])
+  const after = await openStore({ env: f.env })
+  try {
+    expect((await after.knowledge.ownerProfile()).folders).toEqual([
+      expect.objectContaining({ source: "import:my-notes", path: f.folder, documents: 2 }),
+    ])
+    expect((await after.accounts.storedAccounts()).find(({ account }) => account === "my-notes")).toMatchObject({
+      scope: "personal",
+    })
+  } finally {
+    await after.close()
+  }
+})
+
+it("records an agent's --subject as a proposal, which no profile shows and which moves no account", async () => {
+  const f = setUp()
+  const store = await openStore({ env: f.env })
+  const northwind = await store.knowledge.addOrganization({ kind: "company", name: "Northwind Test" })
+  await store.knowledge.setOwnOrganization(northwind.ref, true)
+  await store.close()
+  await f.run(["import", f.folder, ...ACCOUNT, "--subject", northwind.ref], { AI_AGENT: "codex" })
+  const after = await openStore({ env: f.env })
+  try {
+    expect((await after.knowledge.ownerProfile()).companies).toEqual([expect.objectContaining({ folders: [] })])
+    const account = (await after.accounts.storedAccounts()).find(({ account }) => account === "my-notes")
+    expect(account).toMatchObject({ scope: "personal" })
+    expect(await after.notes.links({ from: `folder:${account?.id}` })).toEqual([
+      expect.objectContaining({ to: northwind.ref, role: "profile", confirmed: false }),
+    ])
+  } finally {
+    await after.close()
+  }
+})
+
+it("refuses --subject on a records file, and a subject that is no person or organization of the store", async () => {
+  const f = setUp()
+  const records = join(f.dir, "people.jsonl")
+  writeFileSync(records, "")
+  await expect(f.run(["import", records, ...ACCOUNT, "--subject", "person:me"])).rejects.toMatchObject({
+    code: "validation_error",
+  })
+  await expect(f.run(["import", f.folder, ...ACCOUNT, "--subject", "organization:999"])).rejects.toMatchObject({
+    code: "not_found",
+  })
+  await expect(f.run(["import", f.folder, ...ACCOUNT, "--subject", "project:1"])).rejects.toMatchObject({
+    code: "validation_error",
+  })
+  await expect(
+    f.run(["import", join(f.folder, "notes.txt"), ...ACCOUNT, "--subject", "person:me"]),
+  ).rejects.toMatchObject({ code: "validation_error" })
+  await expect(
+    f.run(["import", f.folder, "--account", "phone:office-pbx", "--subject", "person:me"]),
+  ).rejects.toMatchObject({ code: "validation_error" })
+  expect(await f.record(idOfPath("notes.txt"))).toBeUndefined()
+})
+
+it("confirms the folder an agent proposed once the owner imports it himself", async () => {
+  const f = setUp()
+  const store = await openStore({ env: f.env })
+  const northwind = await store.knowledge.addOrganization({ kind: "company", name: "Northwind Test" })
+  await store.knowledge.setOwnOrganization(northwind.ref, true)
+  await store.close()
+  await f.run(["import", f.folder, ...ACCOUNT, "--subject", northwind.ref], { AI_AGENT: "codex" })
+  await f.run(["import", f.folder, ...ACCOUNT, "--subject", northwind.ref])
+  const after = await openStore({ env: f.env })
+  try {
+    expect((await after.knowledge.ownerProfile()).companies).toEqual([
+      expect.objectContaining({ folders: [expect.objectContaining({ path: f.folder })] }),
+    ])
+    const account = (await after.accounts.storedAccounts()).find(({ account }) => account === "my-notes")
+    expect(await after.notes.links({ from: `folder:${account?.id}` })).toEqual([
+      expect.objectContaining({ to: northwind.ref, role: "profile", confirmed: true }),
+    ])
+  } finally {
+    await after.close()
+  }
+})

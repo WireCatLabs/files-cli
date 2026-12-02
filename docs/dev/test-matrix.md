@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**143 ✅ · 29 ⛔ · 0 ❌** — 54 commands, 118 options.
+**144 ✅ · 29 ⛔ · 0 ❌** — 54 commands, 119 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -86,6 +86,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `import` | `--from-app` | ✅ |  |
 | `import` | `--account` | ✅ |  |
 | `import` | `--transcribe` | ✅ |  |
+| `import` | `--subject` | ✅ |  |
 | `import` | `--dry-run` | ✅ |  |
 | `sync` |  | ✅ |  |
 | `sync` | `--folder` | ✅ |  |
