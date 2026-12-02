@@ -108,6 +108,26 @@ starts in the recording:
 `--dry-run` reads every file and plans the import without writing anything. It holds the store's write lock while it
 runs. `--json` prints the receipt for a script.
 
+## A folder about you or your company
+
+```sh
+files import ~/Docs/Northwind --account import:northwind-docs --subject organization:12
+files import ~/Docs/Me --account import:my-docs --subject person:me
+```
+
+`--subject` says who the folder tells about: you (`person:me` or your `person:<id>`) or an organization. The folder then
+shows in `wcat owner show`, under you or under that company, with its path and document count, so an agent finds it
+before it writes for you. files keeps the folder's path with the account, and running the same command again reads
+the folder again.
+
+- **A company's folder is work.** The account joins the organization, which makes it a `work` account. Your own folder
+  keeps the account's scope.
+- **Only you tie a folder.** An agent's `--subject` is kept as a proposal: no profile shows it, and files keeps no
+  path and moves no account until you run the same import yourself.
+- `--subject` takes a folder imported into an `import:<name>` account. A records file (`.json`, `.jsonl`, `-`), a
+  single file, another account and a subject the store does not hold are refused before anything is read.
+  `--dry-run` writes no link and no path.
+
 ## What is kept
 
 Each file is a `document` record with:

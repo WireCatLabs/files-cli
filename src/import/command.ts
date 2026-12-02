@@ -1,9 +1,12 @@
+import { stat } from "node:fs/promises"
+import { resolve } from "node:path"
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import { environmentOf, ingestLines, LOCAL_WRITE, type MessageStore, providerNamed } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, withStore } from "../answer.js"
 import { byOption, isMcpRun, whoRuns } from "../author.js"
+import { subjectOf } from "../people/subject.js"
 import { importRecords, type Receipt } from "../records/input.js"
 import { receiptText } from "../records/receipt.js"
 import { sourceOf } from "../records/source.js"
@@ -53,6 +56,52 @@ export interface ImportReceipt extends Receipt {
   skipped: Skipped[]
   /** Files whose text was longer than a record holds: only its start is kept. */
   cut: string[]
+  /** The person or organization the folder is about (`--subject`), or `null`. */
+  subject: string | null
+}
+
+const PROFILE_ROLE = "profile"
+
+const isFile = (path: string) =>
+  stat(path).then(
+    (found) => !found.isDirectory(),
+    () => false,
+  )
+
+/** The person or organization `--subject` names, checked before any file is read: a folder tells about no other kind. */
+const folderSubject = async (store: MessageStore, given: string): Promise<string> => {
+  const { ref, person } = await subjectOf(store, given)
+  const known = ref.startsWith("person:")
+    ? person !== undefined
+    : ref.startsWith("organization:") && (await store.knowledge.organizations()).some((one) => one.ref === ref)
+  if (known) return ref
+  if (/^(person|organization):/u.test(ref))
+    throw new CliError("not_found", `no ${ref} in the store`, { param: "--subject" })
+  throw new CliError("validation_error", `a folder tells about a person or an organization, not ${ref}`, {
+    param: "--subject",
+    reason: "input.invalid",
+  })
+}
+
+/**
+ * An agent's tie is a proposal: it moves no account and keeps no path until the owner runs the import. The owner's run
+ * replaces such a proposal, since the store answers an identical link instead of confirming it.
+ */
+const tieFolder = async (
+  store: MessageStore,
+  { key, path, subject, by }: { key: { provider: string; account: string }; path: string; subject: string; by: string },
+) => {
+  const id = await store.accounts.saveAccount(key, { name: null })
+  const link = { from: `folder:${id}`, to: subject, kind: "about", role: PROFILE_ROLE } as const
+  if (by !== "owner") {
+    await store.notes.addLink({ ...link, origin: "suggested", confirmed: false, provenance: "files import" })
+    return
+  }
+  for (const proposed of await store.notes.links({ from: link.from, kind: "about" }))
+    if (proposed.to === subject && !proposed.confirmed) await store.notes.removeLink(proposed.id, "owner")
+  await store.notes.addLink({ ...link, origin: "owner", by: "owner" })
+  await store.accounts.setPath(key, resolve(path))
+  if (subject.startsWith("organization:")) await store.accounts.setOrganization(key, subject)
 }
 
 /** Every file's record, one JSONL line at a time, so a large folder is never held in memory whole. */
@@ -79,7 +128,7 @@ const folderImport = async (
     hear: Hear
     env: NodeJS.ProcessEnv
   },
-): Promise<ImportReceipt> => {
+): Promise<Omit<ImportReceipt, "subject">> => {
   if (providerNamed(provider)?.imported !== true)
     throw new CliError(
       "validation_error",
@@ -192,11 +241,23 @@ export const importCommand = (
       "hear recordings (.wav, .mp3, .m4a, .ogg, .opus, .flac) with the local speech model; a recording heard " +
         "before and unchanged is not heard again. Without it recordings are skipped",
     )
+    .option(
+      "--subject <ref>",
+      "who the folder tells about: person:<id> (person:me for you) or organization:<id>. It shows in their profile " +
+        "with its path, and a company's folder becomes a work account of that company",
+    )
     .option("--dry-run", "read every file and plan the import; write nothing. Holds the store's write lock meanwhile")
     .action(
       async (
         path: string,
-        given: { account?: string; dryRun?: boolean; json?: boolean; asOwner?: boolean; transcribe?: boolean },
+        given: {
+          account?: string
+          subject?: string
+          dryRun?: boolean
+          json?: boolean
+          asOwner?: boolean
+          transcribe?: boolean
+        },
         command: Command,
       ) => {
         if (isMcpRun(command, env))
@@ -212,8 +273,15 @@ export const importCommand = (
         const records =
           path === "-" ||
           ([...RECORDS_FILES].some((extension) => lower.endsWith(extension)) && !(await isKnownExport(path)))
-        const receipt: ImportReceipt = await withStore(env, async (store) =>
-          records
+        if (given.subject !== undefined && (records || provider !== "import" || (await isFile(path))))
+          throw new CliError(
+            "validation_error",
+            "--subject ties a folder of documents, imported into an import:<name> account, to who it tells about",
+            { param: "--subject", reason: "input.invalid" },
+          )
+        const receipt: ImportReceipt = await withStore(env, async (store) => {
+          const subject = given.subject === undefined ? null : await folderSubject(store, given.subject)
+          const read: Omit<ImportReceipt, "subject"> = records
             ? {
                 ...(await importRecords(store, {
                   file: path,
@@ -227,7 +295,7 @@ export const importCommand = (
                 skipped: [],
                 cut: [],
               }
-            : folderImport(store, {
+            : await folderImport(store, {
                 path,
                 provider,
                 account,
@@ -237,8 +305,10 @@ export const importCommand = (
                 transcribe: given.transcribe === true,
                 hear,
                 env,
-              }),
-        )
+              })
+          if (subject !== null && !dryRun) await tieFolder(store, { key: { provider, account }, path, subject, by })
+          return { ...read, subject }
+        })
         const issues = receipt.errors.map((one) => ({
           code: "validation_error" as const,
           source: one.pointer || "/",

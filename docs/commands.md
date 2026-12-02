@@ -526,9 +526,10 @@ files import <path> [options]
 | `--from-app` | you did this in WireCat Desktop: record it as yours, with no terminal question. |
 | `--account <account>` | the source the files belong to: import:<name> (import:handbook), or phone:<exchange> for call transcripts; never chosen for you. |
 | `--transcribe` | hear recordings (.wav, .mp3, .m4a, .ogg, .opus, .flac) with the local speech model; a recording heard before and unchanged is not heard again. Without it recordings are skipped. |
+| `--subject <ref>` | who the folder tells about: person:<id> (person:me for you) or organization:<id>. It shows in their profile with its path, and a company's folder becomes a work account of that company. |
 | `--dry-run` | read every file and plan the import; write nothing. Holds the store's write lock meanwhile. |
 
-**Returns:** import receipt — dry_run, source, created, updated, unchanged, deleted, refused, errors, and 4 more; every field: files commands info import
+**Returns:** import receipt — dry_run, source, created, updated, unchanged, deleted, refused, errors, and 5 more; every field: files commands info import
 
 **Example:** `files import <path>`
 
