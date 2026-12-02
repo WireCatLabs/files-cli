@@ -2,6 +2,21 @@
 
 Notable changes to `@wirecat/files-cli`. One section per version, newest first.
 
+## 0.6.2 — 02.12.2026
+
+### Added
+
+- **`files import <folder> --subject <ref>`** ties a folder of documents to you (`person:me`) or to a company
+  (`organization:<id>`): it shows in `wcat owner show` with its path and document count, the account keeps the
+  folder's path so it can be read again, and a company's folder becomes a work account of that company. An agent's
+  `--subject` is a proposal. See [A folder about you or your company](docs/import.md#a-folder-about-you-or-your-company).
+
+### Fixed
+
+- **The agent skill starts with `wcat search all`** and follows the typical flow, boundaries and common mistakes.
+  Agents search with wcat first and use `files search notes` when wcat is not installed. It no longer sends agents
+  to the whole `files commands --json` tree.
+
 ## 0.6.1 — 01.12.2026
 
 ### Added
