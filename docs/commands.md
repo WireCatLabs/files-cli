@@ -53,7 +53,7 @@ files notes show <note> [options]
 |---|---|
 | `--max-chars <n>` | characters of the text at most, 1–200000; the whole text without it. |
 
-**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 15 more; every field: files commands info notes show
+**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 18 more; every field: files commands info notes show
 
 **Example:** `files notes show <note>`
 
@@ -74,7 +74,7 @@ files notes list [query] [options]
 | `--limit <n>` | most notes, at most 500. Default: `20`. |
 | `--page <n>` | which page, from 1. Default: `1`. |
 
-**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 15 more; every field: files commands info notes list
+**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 18 more; every field: files commands info notes list
 
 **Next usually:** `files notes show <note>`
 
@@ -105,7 +105,7 @@ files notes add [text] [options]
 | `--export [dir]` | also write it as a file — to this folder, or notes.export.dir. |
 | `--format <format>` | the file's format: obsidian, markdown. |
 
-**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 15 more; every field: files commands info notes add
+**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 18 more; every field: files commands info notes add
 
 **Next usually:** `files notes show <note>`
 
@@ -133,7 +133,7 @@ files notes edit <id> [options]
 | `--export [dir]` | also rewrite its file — in this folder, or notes.export.dir. |
 | `--format <format>` | the file's format: obsidian, markdown. |
 
-**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 15 more; every field: files commands info notes edit
+**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 18 more; every field: files commands info notes edit
 
 **Next usually:** `files notes show <note>`
 
@@ -576,7 +576,7 @@ files search notes <query> [options]
 | `--filter <query>` | another query every note must match. |
 | `--source <accounts>` | only these notes accounts, separated by commas: notes:internal for the notes you wrote, notes:<folder id> as a hit shows it, or notes. |
 
-**Returns:** note hit — ref, source, folder_id, path, title, updated_at, kind, provider, and 6 more; every field: files commands info search notes
+**Returns:** note hit — ref, source, folder_id, path, title, updated_at, kind, provider, and 7 more; every field: files commands info search notes
 
 **Next usually:** `files notes show <note>`
 
@@ -952,7 +952,7 @@ files runs list [query] [options]
 | `--limit <n>` | how many to show. |
 | `--page <n>` | which page, starting at 1. |
 
-**Returns:** run — run_id, command, started_at, status, cli_version, profile, completed_at, requests, and 23 more; every field: files commands info runs list
+**Returns:** run — run_id, command, started_at, status, cli_version, profile, started_at_local, completed_at, and 25 more; every field: files commands info runs list
 
 **Example:** `files runs list --limit 10`
 
@@ -972,7 +972,7 @@ files runs show <run-id> [options]
 |---|---|
 | `--problems` | only failed responses, warnings and crashes. |
 
-**Returns:** run details — run_id, command, started_at, status, cli_version, directory, event_count, events, and 22 more; every field: files commands info runs show
+**Returns:** run details — run_id, command, started_at, status, cli_version, directory, event_count, events, and 24 more; every field: files commands info runs show
 
 **Example:** `files runs show run-101`
 

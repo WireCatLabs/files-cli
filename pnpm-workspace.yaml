@@ -11,4 +11,4 @@ overrides:
   markdownlint>re2js: 2.8.7
   # @wirecat/cli-testing → @modelcontextprotocol/client pulls cross-spawn 7.0.x (GHSA-ghv9-86vm-4v8m, dev only).
   "cross-spawn@<7.1.0": 7.1.2
-  "@wirecat/cli-core": 3.8.13-dev
+  "@wirecat/cli-core": 3.9.0-dev
