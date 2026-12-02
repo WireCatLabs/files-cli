@@ -1,9 +1,10 @@
 ---
 name: files-cli
 description: >-
-  Bring the owner's notes folders, Obsidian vaults, PDF and Word documents, spreadsheets, scans and recordings on this
-  computer into the shared WireCat store with files, and keep the owner's own notes. Use when a task asks to add, sync
-  or read a notes folder or a local document, to import files, or to write a note about a person or a project.
+  Bring the owner's notes folders, Obsidian vaults, PDF and Word documents, spreadsheets, scans and recordings into
+  the WireCat store with files, and keep the owner's own notes: add or sync a folder, import files,
+  write a note about a person or a project. To find or read what a note or document says, start with
+  `wcat search all`; `files search` is the fallback when wcat is not installed.
 metadata:
   openclaw:
     requires:
