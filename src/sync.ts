@@ -122,7 +122,7 @@ interface SyncOptions {
 /** `files sync`: the configured notes folders into the store, only what changed, then their chunks embedded. */
 export const syncCommand = (program: Command, streams: Streams, env: NodeJS.ProcessEnv, keyring?: KeyringStore) => {
   const { print } = answers(program, streams, env)
-  notLocalPaths(annotate(program.command("sync"), { effects: FETCH }), "folder", "ignore")
+  notLocalPaths(annotate(program.command("sync"), { effects: FETCH, cooperative: true }), "folder", "ignore")
     .summary("bring the notes folders up to date in the store and searchable by meaning")
     .description(
       "bring every configured notes folder up to date in the store, only what changed, and embed the new chunks " +
@@ -209,10 +209,13 @@ export const syncCommand = (program: Command, streams: Streams, env: NodeJS.Proc
             })
           if (folders.length > 0)
             await attempt("notes by meaning", async () => {
+              const deadline = environmentOf(command).deadline?.()
               const { enrichment, ...embedded } = await embedNoteChunks(store, {
                 embed: options.embed && config.notes?.embed !== false,
                 env,
                 ...(keyring ? { keyring } : {}),
+                ...(deadline ? { deadline } : {}),
+                ...(stop ? { signal: stop } : {}),
               })
               run.notesEmbedded = embedded
               if (enrichment) run.enrichment = enrichment
