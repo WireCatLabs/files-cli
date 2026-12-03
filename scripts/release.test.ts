@@ -28,7 +28,7 @@ const raised = (
   dated = "",
   releaseCheck = "",
   liveChecked = false,
-  { taken = "0.1.2", args = [] as string[] } = {},
+  { taken = "0.1.2", args = [] as string[], changedSince = false, ownLevel = "" } = {},
 ) => {
   const work = mkdtempSync(join(tmpdir(), "release-level-"))
   dirs.push(work)
@@ -55,7 +55,10 @@ const raised = (
       {
         name: "@example/acme-cli",
         version: dated ? "0.1.3" : taken,
-        ...(releaseCheck && { scripts: { "release:check": releaseCheck } }),
+        scripts: {
+          ...(releaseCheck && { "release:check": releaseCheck }),
+          ...(ownLevel && { "version:check": "node --experimental-strip-types scripts/version-level.ts" }),
+        },
       },
       null,
       2,
@@ -68,6 +71,10 @@ const raised = (
   )
   writeFileSync(join(repo, "changes/.keep"), "")
   if (fragment) writeFileSync(join(repo, "changes/feat-pages.md"), fragment)
+  if (ownLevel) {
+    mkdirSync(join(repo, "scripts"))
+    writeFileSync(join(repo, "scripts/version-level.ts"), `console.log(${JSON.stringify(ownLevel)})\n`)
+  }
   git(repo, "add", "-A")
   git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "init")
   if (liveChecked) {
@@ -75,6 +82,11 @@ const raised = (
     execFileSync("node", [devBin, "live", "record", "--script", "bin/live"], { cwd: repo })
     git(repo, "add", "-A")
     git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "live check")
+  }
+  if (changedSince) {
+    writeFileSync(join(repo, "src/index.ts"), "export const changed = 1\n")
+    git(repo, "add", "-A")
+    git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "change")
   }
   git(repo, "tag", `v${taken}`)
   git(repo, "push", "-q", "origin", "main", `v${taken}`)
@@ -182,8 +194,25 @@ it("leaves the tests to release.yml and runs the other checks before it starts t
   expect(pnpmCalls()).not.toContain("release:check")
 })
 
-it("stops a raised version that has no live check of its own before it starts the release run", () => {
-  const { run, ghCalls } = raised("### Removed\n\n- **Pages.** Pages are no longer written.\n", "", "pnpm lint", true)
+it("takes the level from the CLI's own scripts/version-level.ts when its version:check runs it", () => {
+  const { run, branches } = raised("### Added\n\n- **Pages.** Pages are written.\n", "", "", false, {
+    ownLevel: "0.2.0",
+  })
+  expect(run.stdout).toContain("0.1.2 is already on npm — publishing 0.2.0 instead")
+  expect(branches).toContain("release/0.2.0")
+})
+
+it("lets a raise that changed only the number pass on the earlier version's live check", () => {
+  const { run } = raised("### Removed\n\n- **Pages.** Pages are no longer written.\n", "", "pnpm lint", true)
+  expect(run.stdout).toContain("publishing 0.2.0 instead")
+  expect(run.stdout).toContain("by 0.1.2's record: only the version number changed since")
+  expect(run.stdout).toContain("== checks for 0.2.0 ==")
+})
+
+it("stops a raised version whose code changed since its live check before it starts the release run", () => {
+  const { run, ghCalls } = raised("### Removed\n\n- **Pages.** Pages are no longer written.\n", "", "pnpm lint", true, {
+    changedSince: true,
+  })
   expect(run.stdout).toContain("publishing 0.2.0 instead")
   expect(run.stderr).toContain("no live check recorded for 0.2.0")
   expect(run.status).not.toBe(0)

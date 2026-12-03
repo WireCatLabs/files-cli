@@ -149,6 +149,16 @@ at_least_minor() {
     out.join(".")' "$1" "${latest:-$1}"
 }
 
+# The level the release pull request's version:check enforces. A CLI made before template 0.34.0 may still run its own
+# scripts/version-level.ts there, where Added needs a minor; asking cli-dev would give a patch that check refuses.
+level_next() {
+  if node -p 'require("./package.json").scripts?.["version:check"] ?? ""' | grep -q 'scripts/version-level\.ts'; then
+    node --experimental-strip-types scripts/version-level.ts --next "$1"
+  else
+    pnpm exec cli-dev changelog level --next "$1"
+  fi
+}
+
 # Two sessions preparing the same number is normal; the second takes the next free one.
 latest=$(npm view "$package" version --prefer-online 2>/dev/null || true)
 versions=$(npm view "$package" versions --json --prefer-online 2>/dev/null || true)
@@ -167,7 +177,7 @@ if [ "$next" != "$version" ]; then
   pnpm exec cli-dev changelog fragments --collect "$next"
   # next-version gives a patch; the section, with the fragments now in it, may need more: a break is a minor, and so is
   # --minor.
-  levelled=$(at_least_minor "$(pnpm exec cli-dev changelog level --next "$next")")
+  levelled=$(at_least_minor "$(level_next "$next")")
   if [ "$levelled" != "$next" ]; then
     levelled=$(pnpm exec cli-dev next-version "$levelled" "$latest" "$versions")
     renumber "$next" "$levelled" ""
@@ -186,7 +196,7 @@ The release pull request of $version recorded the checks; this one changes only 
 elif [ "$fragments" -gt 0 ]; then
   # The version was dated by hand; fragments merged since then still belong to it, and may need a higher level.
   pnpm exec cli-dev changelog fragments --collect "$version"
-  levelled=$(at_least_minor "$(pnpm exec cli-dev changelog level --next "$version")")
+  levelled=$(at_least_minor "$(level_next "$version")")
   if [ "$levelled" != "$version" ]; then
     levelled=$(pnpm exec cli-dev next-version "$levelled" "$latest" "$versions")
     renumber "$version" "$levelled" ""
@@ -210,9 +220,10 @@ if published; then
   exit 1
 fi
 # The code released is the code a person checked against the real service (WC-REL-17), so the check waits for the
-# version a raise above may have changed. Only the template has kit/, and no service to check; every CLI made from it
-# has a template.json too, so that file cannot tell them apart. A CLI made with --preset generic is outside WireCat,
-# and WC-REL-17 leaves its live check to its owner.
+# version a raise above may have changed; a raise that changed only the number passes on the earlier version's record,
+# so a re-run after a failed release workflow needs no second live check of the same code. Only the template has
+# kit/, and no service to check; every CLI made from it has a template.json too, so that file cannot tell them apart.
+# A CLI made with --preset generic is outside WireCat, and WC-REL-17 leaves its live check to its owner.
 [ -d kit ] || grep -qs '"preset": "generic"' template.json || pnpm exec cli-dev live check --version "$version"
 
 echo "== checks for $version =="
