@@ -103,7 +103,7 @@ describe("files sync", () => {
   })
 
   it("leaves embedding for the next sync when its time is nearly up, and does not fail", async () => {
-    env = { ...env, HOME: root, XDG_DATA_HOME: join(root, "data") }
+    env = { ...env, WIRECAT_STATE_DIR: join(root, "wirecat") }
     const { id } = chosenTextModel(env)
     for (const { name, bytes } of textModels(env).find((model) => model.id === id)?.files ?? []) {
       const file = join(sharedModelsDirectory("text", env), id, name)
