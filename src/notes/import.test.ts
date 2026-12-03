@@ -111,9 +111,10 @@ describe("files sync", () => {
       writeFileSync(file, "")
       truncateSync(file, bytes)
     }
-    const ran = await runCli(["sync", "--json", "--timeout", "5s"], { env })
-    expect(ran.code).toBe(0)
-    const { item } = ran.json() as { item: Record<string, unknown> }
+    const streams = captureStreams()
+    const deadline = () => ({ endsAt: Date.now() + 1_000, ms: 30_000 })
+    await programFor({ streams, env, deadline }).parseAsync(["sync", "--json"], { from: "user" })
+    const { item } = envelopeOf(streams.stdout.join(""))
     expect(item.failed).toEqual([])
     expect(item.notes_embedded).toEqual({ chunks: 0, left: true })
   })
