@@ -2,71 +2,8 @@
   {
     "group": "files",
     "rule": "same-entity-schema",
-    "target": "entity added_source",
-    "reason": "the same fields as memo, which lists them by name; files declares them as a schema, which also writes an empty required list. memo drops the entity when wcat replaces it (cli-core#3443)",
-    "review_after": "2026-12-28"
-  },
-  {
-    "group": "files",
-    "rule": "same-entity-schema",
-    "target": "entity import_receipt",
-    "reason": "the same fields as memo, which lists them by name; files declares them as a schema, which also writes an empty required list. memo drops the entity when wcat replaces it (cli-core#3443)",
-    "review_after": "2026-12-28"
-  },
-  {
-    "group": "files",
-    "rule": "same-entity-schema",
-    "target": "entity notes_folder",
-    "reason": "the same fields as memo, which lists them by name; files declares them as a schema, which also writes an empty required list. memo drops the entity when wcat replaces it (cli-core#3443)",
-    "review_after": "2026-12-28"
-  },
-  {
-    "group": "files",
-    "rule": "same-entity-schema",
-    "target": "entity source_detail",
-    "reason": "the same fields as memo, which lists them by name; files declares them as a schema, which also writes an empty required list. memo drops the entity when wcat replaces it (cli-core#3443)",
-    "review_after": "2026-12-28"
-  },
-  {
-    "group": "files",
-    "rule": "same-entity-schema",
-    "target": "entity source_mention",
-    "reason": "the same fields as memo, which lists them by name; files declares them as a schema, which also writes an empty required list. memo drops the entity when wcat replaces it (cli-core#3443)",
-    "review_after": "2026-12-28"
-  },
-  {
-    "group": "files",
-    "rule": "same-entity-schema",
-    "target": "entity source_preview",
-    "reason": "the same fields as memo, which lists them by name; files declares them as a schema, which also writes an empty required list. memo drops the entity when wcat replaces it (cli-core#3443)",
-    "review_after": "2026-12-28"
-  },
-  {
-    "group": "files",
-    "rule": "same-entity-schema",
-    "target": "entity source_reader",
-    "reason": "the same fields as memo, which lists them by name; files declares them as a schema, which also writes an empty required list. memo drops the entity when wcat replaces it (cli-core#3443)",
-    "review_after": "2026-12-28"
-  },
-  {
-    "group": "files",
-    "rule": "same-entity-schema",
-    "target": "entity source_reader_choice",
-    "reason": "the same fields as memo, which lists them by name; files declares them as a schema, which also writes an empty required list. memo drops the entity when wcat replaces it (cli-core#3443)",
-    "review_after": "2026-12-28"
-  },
-  {
-    "group": "files",
-    "rule": "same-entity-schema",
-    "target": "entity source_removal",
-    "reason": "the same fields as memo, which lists them by name; files declares them as a schema, which also writes an empty required list. memo drops the entity when wcat replaces it (cli-core#3443)",
-    "review_after": "2026-12-28"
-  },
-  {
-    "group": "files",
-    "rule": "same-entity-schema",
-    "target": "entity source_suggestion",
-    "reason": "the same fields as memo, which lists them by name; files declares them as a schema, which also writes an empty required list. memo drops the entity when wcat replaces it (cli-core#3443)",
-    "review_after": "2026-12-28"
+    "target": "entity note",
+    "reason": "cli-core 3.12.0 adds a field to the shared note entity; drive, max, tg and wa on npm still use cli-core 3.9.0 or 3.10.1 and match once they move to 3.12.0",
+    "review_after": "2026-12-10"
   }
 ]

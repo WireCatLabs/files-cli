@@ -53,7 +53,7 @@ files notes show <note> [options]
 |---|---|
 | `--max-chars <n>` | characters of the text at most, 1–200000; the whole text without it. |
 
-**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 18 more; every field: files commands info notes show
+**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 19 more; every field: files commands info notes show
 
 **Example:** `files notes show <note>`
 
@@ -74,7 +74,7 @@ files notes list [query] [options]
 | `--limit <n>` | most notes, at most 500. Default: `20`. |
 | `--page <n>` | which page, from 1. Default: `1`. |
 
-**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 18 more; every field: files commands info notes list
+**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 19 more; every field: files commands info notes list
 
 **Next usually:** `files notes show <note>`
 
@@ -105,7 +105,7 @@ files notes add [text] [options]
 | `--export [dir]` | also write it as a file — to this folder, or notes.export.dir. |
 | `--format <format>` | the file's format: obsidian, markdown. |
 
-**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 18 more; every field: files commands info notes add
+**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 19 more; every field: files commands info notes add
 
 **Next usually:** `files notes show <note>`
 
@@ -133,7 +133,7 @@ files notes edit <id> [options]
 | `--export [dir]` | also rewrite its file — in this folder, or notes.export.dir. |
 | `--format <format>` | the file's format: obsidian, markdown. |
 
-**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 18 more; every field: files commands info notes edit
+**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 19 more; every field: files commands info notes edit
 
 **Next usually:** `files notes show <note>`
 
