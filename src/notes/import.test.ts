@@ -5,13 +5,14 @@ import {
   readFileSync,
   renameSync,
   rmSync,
+  truncateSync,
   utimesSync,
   writeFileSync,
 } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
-import { type Message, openStore } from "@wirecat/cli-core"
+import { chosenTextModel, type Message, openStore, sharedModelsDirectory, textModels } from "@wirecat/cli-core"
 import { beforeEach, describe, expect, it } from "vitest"
 import { configPath } from "../config.js"
 import { subjectOf } from "../people/subject.js"
@@ -99,6 +100,23 @@ describe("files sync", () => {
         reason: expect.stringMatching(/files folders add .*files folders update/),
       },
     ])
+  })
+
+  it("leaves embedding for the next sync when its time is nearly up, and does not fail", async () => {
+    env = { ...env, HOME: root, XDG_DATA_HOME: join(root, "data") }
+    const { id } = chosenTextModel(env)
+    for (const { name, bytes } of textModels(env).find((model) => model.id === id)?.files ?? []) {
+      const file = join(sharedModelsDirectory("text", env), id, name)
+      mkdirSync(join(file, ".."), { recursive: true })
+      writeFileSync(file, "")
+      truncateSync(file, bytes)
+    }
+    const streams = captureStreams()
+    const deadline = () => ({ endsAt: Date.now() + 1_000, ms: 30_000 })
+    await programFor({ streams, env, deadline }).parseAsync(["sync", "--json"], { from: "user" })
+    const { item } = envelopeOf(streams.stdout.join(""))
+    expect(item.failed).toEqual([])
+    expect(item.notes_embedded).toEqual({ chunks: 0, left: true })
   })
 
   it("finds stored notes by their words and lists what they link", async () => {

@@ -119,7 +119,14 @@ export const embedNoteChunks = async (
     env,
     maxChunks = embedPerRun(env),
     keyring,
-  }: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv; keyring?: KeyringStore } = {},
+    deadline,
+    signal,
+  }: {
+    maxChunks?: number
+    embed?: boolean
+    env?: NodeJS.ProcessEnv
+    keyring?: KeyringStore
+  } & Pick<NonNullable<Parameters<typeof embedNoteChunksOf>[1]>, "deadline" | "signal"> = {},
 ): Promise<NoteChunksEmbedded> => {
   if (!embed) return { chunks: 0, left: true, notEmbedded: "embedding is off" }
   try {
@@ -129,6 +136,8 @@ export const embedNoteChunks = async (
       app: APP,
       ...(env === undefined ? {} : { env }),
       ...(keyring ? { keyring } : {}),
+      ...(deadline ? { deadline } : {}),
+      ...(signal ? { signal } : {}),
     })
     const enrichment = reportOf(done.enrichment)
     return { chunks: done.embedded, left: done.left, ...(enrichment ? { enrichment } : {}) }
