@@ -23,7 +23,7 @@ import { configuration } from "./config.js"
 import { notesFolderCheck } from "./doctor.js"
 import { declareOwnAnswers } from "./entities.js"
 import { IDENTITY, PACKAGE, SKILL } from "./identity.js"
-import type { Hear } from "./import/audio.js"
+import type { Hear, SpeechSeams } from "./import/audio.js"
 import { importCommand } from "./import/command.js"
 import { isInstalledCopy, migrateFromMemo } from "./migrate.js"
 import { notesCommand } from "./notes/command.js"
@@ -60,6 +60,7 @@ export interface FilesEnvironment extends RunOptions {
   fetchPage?: FetchPageOptions
   readerFetch?: typeof fetch
   hear?: Hear
+  speech?: SpeechSeams
 }
 
 /**
@@ -78,7 +79,11 @@ const fileCommands = (options: FilesEnvironment): Command[] => {
     ...(options.fetchPage ? { fetch: options.fetchPage } : {}),
     readers: { ...(options.readerFetch ? { fetch: options.readerFetch } : {}), ...(keyring ? { keyring } : {}) },
   })
-  importCommand(root, streams, env, options.hear ? { hear: options.hear } : {})
+  importCommand(root, streams, env, {
+    keyring,
+    ...(options.hear ? { hear: options.hear } : {}),
+    ...(options.speech ? { speech: options.speech } : {}),
+  })
   syncCommand(root, streams, env, keyring)
   searchCommand(root, streams, env)
   trackAnswers(root)

@@ -26,7 +26,9 @@ export const DESKTOP = {
   syncs: "notes folders",
   // The default endpoints of the readers and AI models; the owner may point either at another address.
   hosts: ["api.openai.com", "api.anthropic.com", "localhost", "127.0.0.1"],
-  userHosts: "the web pages you add as sources, and the address you set for a reader or an AI model",
+  userHosts:
+    "the web pages you add as sources, the address you set for a reader or an AI model, and the transcription " +
+    "service you chose with wcat models speech",
 } satisfies ManifestIdentity
 
 export const SKILL = new URL("../skills/files-cli/SKILL.md", import.meta.url)
