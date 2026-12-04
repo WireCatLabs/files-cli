@@ -9,7 +9,14 @@ import {
   setExitCode,
   storePath,
 } from "@wirecat/cli-core"
-import { attachmentMaxBytes, type ScanReaderChoice, scanReader, sizeText } from "@wirecat/cli-core/documents"
+import {
+  attachmentMaxBytes,
+  type Engine,
+  engineMissing,
+  type ScanReaderChoice,
+  scanReader,
+  sizeText,
+} from "@wirecat/cli-core/documents"
 import { type Command, Option } from "commander"
 import { answers, itemAnswer } from "./answer.js"
 import { APP, STORE_CLIENT } from "./app.js"
@@ -54,7 +61,9 @@ const notReadReason = (status: string, engine?: string, reason?: string): string
   reason !== undefined
     ? reason
     : status === "engine-missing"
-      ? `needs the ${engine ?? "missing"} reader`
+      ? engine === undefined
+        ? "needs a reader that is not installed"
+        : engineMissing(engine as Engine)
       : status === "too-large"
         ? `larger than ${sizeText(attachmentMaxBytes())}; configure MESSAGING_ATTACHMENT_MAX_MIB`
         : (NOT_READ[status] ?? status)

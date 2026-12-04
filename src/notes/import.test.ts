@@ -209,6 +209,21 @@ describe("files sync", () => {
     expect(text).toContain("  not read: Old/legacy.doc — this file type cannot be read")
   })
 
+  it("names the fix for a PDF it could not read because its reader could not be installed offline", async () => {
+    write("Bank/statement.pdf", "%PDF-1.4\nsynthetic\n%%EOF\n")
+    // cli-core's reader installs into the data folder of the process, not of the run.
+    const placed = process.env.WIRECAT_STATE_DIR
+    process.env.WIRECAT_STATE_DIR = join(root, "no-engines")
+    const text = await run("sync").finally(() => {
+      process.env.WIRECAT_STATE_DIR = placed
+    })
+
+    expect(text).toContain(
+      "  not read: Bank/statement.pdf — the reader unpdf installs on first use and could not be installed now — run " +
+        "the same command, once this computer can reach registry.npmjs.org",
+    )
+  })
+
   it("keeps an edited note's new text searchable, and drops a deleted one", async () => {
     await run("sync")
     write("Projects/Harbour.md", "Harbour plan moved to the quay.\n")
