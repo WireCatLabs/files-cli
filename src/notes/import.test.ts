@@ -291,6 +291,30 @@ describe("files sync", () => {
     expect((await json("search", "notes", "budget", "--filter", "tag:work")).items).toEqual([])
   })
 
+  it("stores a note whose tag is too close to another, reports the tag and still succeeds", async () => {
+    write("Budget/A.md", "one #Budget\n")
+    write("Budget/B.md", "---\ntags: [BUDGET]\n---\ntwo #budget\n")
+    await run("sync")
+    write("Budget/C.md", "three #budgets #work\n")
+
+    const { item, meta } = envelopeOf(await run("sync", "--json"))
+    expect(process.exitCode ?? 0).toBe(0)
+    expect(meta.complete).toBe(true)
+    expect(item.failed).toEqual([])
+    const held = [{ path: "Budget/C.md", tag: "budgets", similar: ["budget"] }]
+    expect(item.notes[0].tags_held).toEqual(held)
+    expect((await json("notes", "show", join(vault, "Budget/C.md"))).tags).toEqual(["work"])
+    expect((await json("search", "notes", "three", "--filter", "tag:work")).items).toHaveLength(1)
+
+    expect(envelopeOf(await run("sync", "--json")).item.notes[0].tags_held).toEqual(held)
+    expect(await run("sync")).toContain("tag not added: budgets in Budget/C.md — too close to the tag budget")
+
+    write("Budget/C.md", "three #budget #work\n")
+    utimesSync(join(vault, "Budget/C.md"), new Date("2030-01-01"), new Date("2030-01-01"))
+    expect(envelopeOf(await run("sync", "--json")).item.notes[0].tags_held).toBeUndefined()
+    expect((await json("notes", "show", join(vault, "Budget/C.md"))).tags).toEqual(["budget", "work"])
+  })
+
   it("parses every note again after the folder's format changes, so a #word read as a tag is dropped", async () => {
     const tagged = async () => (await json("search", "notes", "budget", "--filter", "tag:work")).items
     await run("sync")
