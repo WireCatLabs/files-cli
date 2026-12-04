@@ -126,8 +126,7 @@ const TELEGRAM_ACCOUNT = new RegExp(
 const isTelegramExport = (head: string) => TELEGRAM_CHAT.test(head) || TELEGRAM_ACCOUNT.test(head)
 
 /** Pasted into a shell as is: Telegram Desktop saves exports under `Telegram Desktop/`, with a space. */
-export const shellWord = (path: string) =>
-  /^[\w@%+=:,./][\w@%+=:,./-]*$/.test(path) ? path : `'${path.replaceAll("'", `'\\''`)}'`
+export const shellWord = (path: string) => (/^[\w@%+=:,./-]+$/.test(path) ? path : `'${path.replaceAll("'", `'\\''`)}'`)
 
 /** The archive's folder when the connections sit in one, so its messages come along; else the file alone. */
 const linkedInSource = (path: string) => {

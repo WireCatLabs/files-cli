@@ -312,7 +312,7 @@ export const importCommand = (
                     offline: command.optsWithGlobals().offline === true,
                     notify: (line) => streams.diagnostic(`${line}\n`),
                     rerun: [
-                      `import ${shellWord(path)} --account ${shellWord(`${provider}:${account}`)} --transcribe`,
+                      `import ${shellWord(path.startsWith("-") ? `./${path}` : path)} --account ${shellWord(`${provider}:${account}`)} --transcribe`,
                       ...(given.subject === undefined ? [] : [`--subject ${shellWord(given.subject)}`]),
                       ...(given.asOwner ? ["--as-owner"] : []),
                     ].join(" "),

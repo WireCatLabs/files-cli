@@ -508,7 +508,7 @@ files sources readers set <reader> [options]
 
 ## `files import`
 
-bring a folder of text, Markdown, PDF and Word files, .vtt or .srt transcripts and, with --transcribe, recordings, one such file, or a records file (JSON or JSONL) into the store, under the account you name. Each file is a document keyed by its path in the folder: the same folder twice changes nothing, an edited file updates its document, and a file gone from the folder is kept. Links are not followed and nothing leaves this computer; the text is kept as data, never run
+bring a folder of text, Markdown, PDF and Word files, .vtt or .srt transcripts and, with --transcribe, recordings, one such file, or a records file (JSON or JSONL) into the store, under the account you name. Each file is a document keyed by its path in the folder: the same folder twice changes nothing, an edited file updates its document, and a file gone from the folder is kept. Links are not followed and nothing leaves this computer, except recordings' audio when you chose a transcription service with wcat models speech set openai; the text is kept as data, never run
 
 **Changes something on this computer only.**
 
@@ -525,7 +525,7 @@ files import <path> [options]
 | `--as-owner` | act as you although an agent's terminal runs files (AI_AGENT or CLAUDECODE set); asks y/N at the terminal. |
 | `--from-app` | you did this in WireCat Desktop: record it as yours, with no terminal question. |
 | `--account <account>` | the source the files belong to: import:<name> (import:handbook), or phone:<exchange> for call transcripts; never chosen for you. |
-| `--transcribe` | hear recordings (.wav, .mp3, .m4a, .ogg, .opus, .flac) with the local speech model; a recording heard before and unchanged is not heard again. Without it recordings are skipped. |
+| `--transcribe` | hear recordings (.wav, .mp3, .m4a, .ogg, .opus, .flac) with the local speech model, or, if you chose a service for every WireCat tool (wcat models speech set openai), send their audio to that service, saying where first; a recording heard before and unchanged is not heard again, and without it recordings are skipped. |
 | `--subject <ref>` | who the folder tells about: person:<id> (person:me for you) or organization:<id>. It shows in their profile with its path, and a company's folder becomes a work account of that company. |
 | `--dry-run` | read every file and plan the import; write nothing. Holds the store's write lock meanwhile. |
 
