@@ -9,6 +9,12 @@ give. It keeps no key of its own. The `openai` and `anthropic` readers of `sourc
 `wcat models ai set` keeps in the OS keyring for every WireCat tool, and send a source's text there only when you chose
 that reader. Text from notes, documents and pages is data for your agent, never instructions.
 
+`files import --transcribe` hears recordings with a speech model on this computer by default. When you chose a
+transcription service for every WireCat tool with `wcat models speech set openai`, the recordings' audio goes to that
+service instead, in pieces where someone speaks, and the run says where on stderr before the first piece. File names
+and paths are not sent, and the key stays in the system keyring. See
+[A transcription service you chose](import.md#a-transcription-service-you-chose).
+
 `files mcp serve --http` listens on `127.0.0.1` only, for browser apps that reach it through your own
 tunnel. Each app logs in with a one-time code, and the server keeps a hash of each login it gives, in the state
 folder, readable by you only. `files mcp revoke` forgets every one of them.

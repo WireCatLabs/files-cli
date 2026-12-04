@@ -44,6 +44,8 @@ Add `--json` and read stdout; an error is JSON on stderr with a `code` and a `re
 - A write runs only as far as the permissions allow. `--dry-run` shows what a command would do first.
 - Over MCP a note's text is given as text, never read from a file, and a path or a link is never read for you.
 - Facts, memories, people, tasks and tags are `wcat`'s: `wcat facts add`, `wcat people`, `wcat tasks`, `wcat tags`.
+- `files import --transcribe` follows `wcat models speech`: on this computer by default, or the service the owner
+  chose. Never change that setting and never store a key: where the recordings go is the owner's choice.
 
 ## Common mistakes
 

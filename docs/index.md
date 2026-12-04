@@ -8,5 +8,6 @@ vaults, PDF and Word documents, meeting transcripts and recordings. Your agent t
 - [Import files and records](import.md): a folder of documents or recordings, under an account you name.
 - [Sources you add by hand](sources.md): one file, web page or pasted text.
 
-Nothing leaves your computer unless you choose a reader that does. Your note files are only read, never changed.
+Nothing leaves your computer unless you choose a reader or a transcription service that
+does. Your note files are only read, never changed.
 Start with [installation](installation.md), then [usage](usage.md).

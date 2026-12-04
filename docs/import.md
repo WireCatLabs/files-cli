@@ -31,7 +31,7 @@ refused (`record.provider-not-imported`): its own sync owns it. Keep one account
 | `.md`, `.markdown` | A document; its title is the first heading, past any front matter, else the file name |
 | `.pdf`, `.docx`, `.doc`, `.rtf`, `.odt`, `.odp`, `.pptx`, `.epub`, `.csv`, `.tsv`, `.xlsx`, `.ods`, `.html`, `.htm` | A document, read on this computer by the readers of [Files it can read](notes.md#files-it-can-read); its title is the file's own, else its name. A scanned PDF holds no text and is skipped: a folder import does not read by OCR |
 | `.vtt`, `.srt` | A transcript: one `Name: text` line per turn, as [Sources you add by hand](sources.md#add-a-source) keeps it. The timings and speakers go to `metadata.transcript` |
-| `.wav`, `.mp3`, `.m4a`, `.ogg`, `.opus`, `.flac` | With `--transcribe`, what was said, heard on this computer ([Recordings](#recordings)); without it the recording is skipped |
+| `.wav`, `.mp3`, `.m4a`, `.ogg`, `.opus`, `.flac` | With `--transcribe`, what was said, heard on this computer or by the service you chose ([Recordings](#recordings)); without it the recording is skipped |
 | `.json`, `.jsonl` given on its own | Records, as `wcat records import` reads them ([Custom integrations](#custom-integrations)) |
 | A known export: Telegram, a calendar, contacts, LinkedIn connections | Skipped, with the command that reads it ([Exports of other apps](#exports-of-other-apps)) |
 
@@ -72,9 +72,9 @@ is treated as any other file of its type.
 files import ./recordings --account import:voice-memos --transcribe
 ```
 
-`--transcribe` hears each recording with the local speech model `parakeet-v3`, which understands 25 languages. The
-recording never leaves this computer. Each passage the model heard is one line of the document's text, with where it
-starts in the recording:
+`--transcribe` hears each recording with the local speech model `parakeet-v3`, which understands 25 languages. By
+default the recording never leaves this computer. Each passage the model heard is one line of the document's text, with
+where it starts in the recording:
 
 ```text
 [00:00] Depot, good morning.
@@ -91,6 +91,33 @@ starts in the recording:
 - One recording plays as one voice: speakers are not told apart. A recording longer than an hour, or one the decoder
   cannot read, is listed under `skipped` and the rest of the folder is imported.
 - MP3, Ogg, Opus and FLAC are read by files' own decoders. WAV, M4A and others need `ffmpeg` installed.
+
+### A transcription service you chose
+
+WireCat keeps one transcription setting for every tool, and `files` follows it. `files` has no profiles, so there is
+no per-profile setting here. When you chose a service with `wcat models speech set openai`, `--transcribe` sends each
+recording's audio there instead of hearing it on this computer:
+
+```sh
+wcat models speech set openai                                                # OpenAI's own service
+wcat models speech set openai --base-url https://speech.example.com/v1        # or your own compatible service
+wcat models ai keys set https://speech.example.com                            # its key, once, in the system keyring
+files import ./recordings --account import:voice-memos --transcribe
+```
+
+- **The run says where the audio goes before any of it leaves**, on stderr, such as `the recordings' audio leaves this
+  computer: it goes to speech.example.com (gpt-transcribe) to be transcribed, as the shared speech setting chose
+  (wcat models speech show)`. Only the audio is sent, in pieces where someone speaks; file names and paths are not.
+- **The voice detector that finds the speech comes with any local speech model**, so one has to be downloaded once,
+  such as `tg models download parakeet-v3`.
+- **A refused key, no credit left or a service out of reach stops the import** and names the command that fixes it.
+  When it happens at the first recording, nothing is written. Later, the recordings already heard are imported, and
+  the rest are listed under `skipped` with the same cause; the next import hears only those. A recording the service
+  could not hear is listed under `skipped` and the rest go on.
+- The document keeps who heard it: `metadata.audio.engine` (`openai`, or your service's host) and `metadata.audio.model`.
+- `--dry-run` never calls the service. `--offline` is refused, with both ways out: leave out `--offline`, or
+  `wcat models speech set local`, which keeps recordings on this computer again.
+- Only you choose the service: an agent never changes `wcat models speech`.
 
 ## Run it again at any time
 

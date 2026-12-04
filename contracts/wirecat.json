@@ -706,7 +706,7 @@
       "github.com",
       "*.githubusercontent.com"
     ],
-    "user_hosts": "the web pages you add as sources, and the address you set for a reader or an AI model"
+    "user_hosts": "the web pages you add as sources, and the address you set for a reader, an AI model or transcription"
   },
   "desktop": {
     "tagline": "Your notes, PDFs and transcripts for your agent",

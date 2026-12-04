@@ -2,7 +2,8 @@
 
 The WireCat CLI for the files on your computer: folders of Markdown notes, Obsidian vaults, PDF and Word documents,
 spreadsheets, scans and pictures read by OCR, transcripts and recordings. It brings them into the shared local store, so your agent finds them and `wcat` reads them
-next to your messages and mail. Nothing leaves your computer, and your note files are only read.
+next to your messages and mail. Nothing leaves your computer unless you choose a reader or a transcription service
+that does (`wcat models speech set openai`), and your note files are only read.
 
 <p align="center">
   <a href="https://github.com/WireCatLabs/files-cli/blob/main/docs/index.md">Docs</a> ·

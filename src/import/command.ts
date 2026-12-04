@@ -1,6 +1,6 @@
 import { stat } from "node:fs/promises"
 import { resolve } from "node:path"
-import { CliError, type Streams } from "@wirecat/cli-base"
+import { CliError, type KeyringStore, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import { environmentOf, ingestLines, LOCAL_WRITE, type MessageStore, providerNamed } from "@wirecat/cli-core"
 import type { Command } from "commander"
@@ -10,7 +10,7 @@ import { subjectOf } from "../people/subject.js"
 import { importRecords, type Receipt } from "../records/input.js"
 import { receiptText } from "../records/receipt.js"
 import { sourceOf } from "../records/source.js"
-import { type Hear, hearAll, hearLocally } from "./audio.js"
+import { type Hear, hearAll, hearShared, type SpeechSeams } from "./audio.js"
 import {
   DOCUMENT_TYPE,
   documentFields,
@@ -21,7 +21,7 @@ import {
   unreadable,
   walk,
 } from "./files.js"
-import { exportHintOf, RECORDS_FILES, readerOf } from "./readers.js"
+import { exportHintOf, RECORDS_FILES, readerOf, shellWord } from "./readers.js"
 
 const errnoOf = (error: unknown) =>
   typeof error === "object" && error !== null && "code" in error ? String(error.code) : undefined
@@ -213,7 +213,7 @@ export const importCommand = (
   program: Command,
   streams: Streams,
   env: NodeJS.ProcessEnv,
-  { hear = hearLocally }: { hear?: Hear } = {},
+  { hear, keyring, speech }: { hear?: Hear; keyring?: KeyringStore | undefined; speech?: SpeechSeams } = {},
 ): void => {
   const { print } = answers(program, streams, env)
   byOption(
@@ -224,7 +224,8 @@ export const importCommand = (
           "recordings, one such file, or a records file (JSON or JSONL) into the store, under the account you name. " +
           "Each file is a document keyed by its path in the folder: the same folder twice changes nothing, an " +
           "edited file updates its document, and a file gone from the folder is kept. Links are not followed and " +
-          "nothing leaves this computer; the text is kept as data, never run",
+          "nothing leaves this computer, except recordings' audio when you chose a transcription service with " +
+          "wcat models speech set openai; the text is kept as data, never run",
       ),
   )
     .argument(
@@ -238,8 +239,9 @@ export const importCommand = (
     )
     .option(
       "--transcribe",
-      "hear recordings (.wav, .mp3, .m4a, .ogg, .opus, .flac) with the local speech model; a recording heard " +
-        "before and unchanged is not heard again. Without it recordings are skipped",
+      "hear recordings (.wav, .mp3, .m4a, .ogg, .opus, .flac) with the local speech model, or, if you chose a " +
+        "service for every WireCat tool (wcat models speech set openai), send their audio to that service, saying " +
+        "where first; a recording heard before and unchanged is not heard again, and without it recordings are skipped",
     )
     .option(
       "--subject <ref>",
@@ -303,7 +305,19 @@ export const importCommand = (
                 by,
                 onIssue,
                 transcribe: given.transcribe === true,
-                hear,
+                hear:
+                  hear ??
+                  hearShared({
+                    keyring,
+                    offline: command.optsWithGlobals().offline === true,
+                    notify: (line) => streams.diagnostic(`${line}\n`),
+                    rerun: [
+                      `import ${shellWord(path.startsWith("-") ? `./${path}` : path)} --account ${shellWord(`${provider}:${account}`)} --transcribe`,
+                      ...(given.subject === undefined ? [] : [`--subject ${shellWord(given.subject)}`]),
+                      ...(given.asOwner ? ["--as-owner"] : []),
+                    ].join(" "),
+                    speech,
+                  }),
                 env,
               })
           if (subject !== null && !dryRun) await tieFolder(store, { key: { provider, account }, path, subject, by })
