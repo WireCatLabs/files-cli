@@ -109,20 +109,21 @@ const raised = (
       ? `echo "$*" >> "${join(work, "gh.log")}"
 case "$*" in
   "pr create "*) echo https://github.com/example/acme-cli/pull/1 ;;
-  *"--jq length"*) echo 1 ;;
-  "pr checks "*) ;;
   *mergeStateStatus*) echo CLEAN ;;
   "pr merge "*) git push -q origin "$(git for-each-ref --format='%(refname:short)' refs/heads/release/ | head -1):main" ;;
   *) exit 1 ;;
 esac`
       : "exit 1",
   )
+  mkdirSync(join(work, ".claude/bin"), { recursive: true })
+  stub(join(work, ".claude/bin"), "wait-checks", "exit 0")
   const run = spawnSync("sh", ["bin/release", ...args], {
     cwd: repo,
     encoding: "utf8",
     env: {
       ...process.env,
       PATH: `${stubs}:${process.env.PATH}`,
+      HOME: work,
       XDG_RUNTIME_DIR: work,
       GIT_AUTHOR_NAME: "t",
       GIT_AUTHOR_EMAIL: "t@example.com",
