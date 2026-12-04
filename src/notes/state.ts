@@ -13,6 +13,8 @@ export interface FolderState {
   documents: Record<string, unknown>
   /** Files that could not be read, so an untouched one is still reported on the next run. */
   notRead?: Record<string, { status: string; engine?: string; reason?: string }>
+  /** Notes with a tag held for the owner's review, parsed again on the next run until it is added. */
+  tagsHeld?: string[]
   /** The format the text notes were last parsed in; absent in a state file older than it. */
   format?: string
 }

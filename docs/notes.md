@@ -91,6 +91,10 @@ A link in a `markdown` folder looks like this:
 [label](other-note.md)
 ```
 
+Tags ignore case: `#Budget` and `#budget` are one tag. A new tag too close to one you have, such as `#budgets`
+beside `#budget`, is not created: the note is stored with its other tags, and `files sync` names the tag (`tags_held`
+with `--json`) until the file uses the existing tag or a clearly different one.
+
 In a `markdown` folder, a `#word` in the text is not a tag. Both formats understand links written as
 references, such as `[Kai](person:7)` or a bare `msg:telegram/1/77/42`.
 

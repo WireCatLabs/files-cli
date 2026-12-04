@@ -89,6 +89,16 @@ const text = (run: SyncRun): string =>
       ...((n.notRead?.length ?? 0) > NOT_READ_SHOWN
         ? [`  and ${(n.notRead?.length ?? 0) - NOT_READ_SHOWN} more not read — --json lists them all`]
         : []),
+      ...(n.tagsHeld ?? [])
+        .slice(0, NOT_READ_SHOWN)
+        .map(
+          ({ path, tag, similar }) =>
+            `  tag not added: ${tag} in ${path} — too close to the tag ${similar.join(", ")}; ` +
+            "write that tag in the file, or a clearly different one",
+        ),
+      ...((n.tagsHeld?.length ?? 0) > NOT_READ_SHOWN
+        ? [`  and ${(n.tagsHeld?.length ?? 0) - NOT_READ_SHOWN} more tags not added — --json lists them all`]
+        : []),
       ...(n.ocr === undefined
         ? []
         : [

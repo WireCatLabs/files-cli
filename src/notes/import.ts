@@ -35,6 +35,8 @@ export interface NotesImport {
   deletionsSkipped?: string
   notRead?: NotRead[]
   truncated?: string[]
+  /** A tag the store holds for the owner's review, being too close to one they have; the note is stored without it. */
+  tagsHeld?: { path: string; tag: string; similar: string[] }[]
   /** Scans and pictures this run gave to OCR; absent when none needed it. */
   ocr?: {
     /** Read by OCR this run. */
@@ -128,6 +130,8 @@ export const importNotes = async (
   const after: FolderState = { files: {}, documents: { ...before?.documents }, notRead: {} }
   // A folder whose format changed parses its text notes again even when their bytes did not change.
   const reparse = (id: string) => before?.format !== undefined && before.format !== folder.format && TEXT_NOTE.test(id)
+  const heldBefore = new Set(before?.tagsHeld)
+  const parseAgain = (id: string) => reparse(id) || heldBefore.has(id)
   const notReadNow = after.notRead as NonNullable<FolderState["notRead"]>
   const skipped = matcher(skip)
   const held = new Set<string>()
@@ -190,7 +194,7 @@ export const importNotes = async (
         wasNotRead.status !== "engine-missing" &&
         wasNotRead.status !== "too-large" &&
         !retried(id, wasNotRead))
-    if (exported || (previous?.startsWith(stamp) && settled && !reparse(id))) {
+    if (exported || (previous?.startsWith(stamp) && settled && !parseAgain(id))) {
       after.files[id] = previous as string
       if (wasNotRead) notReadAs(id, wasNotRead.status, wasNotRead.engine, wasNotRead.reason)
       continue
@@ -236,7 +240,7 @@ export const importNotes = async (
   let added = 0
   for (const [index, { id, path, bytes, hash }] of read.entries()) {
     onFile(files.length - read.length + index, files.length)
-    if (stored.get(id)?.contentHash === hash && !reparse(id)) continue
+    if (stored.get(id)?.contentHash === hash && !parseAgain(id)) continue
     let extraction: Extraction =
       bytes === null
         ? { status: "needs-agent" }
@@ -327,11 +331,22 @@ export const importNotes = async (
     if (record) await store.notes.replaceFileLinks(record.id, fileLinks(id, note.links, documents))
   }
 
-  for (const [id, note] of parsed) await store.notes.replaceFileTags((stored.get(id) as Note).id, storable(note.tags))
+  const tagsHeld: NonNullable<NotesImport["tagsHeld"]> = []
+  for (const [id, note] of parsed) {
+    const { held: refused } = await store.notes.replaceFileTags((stored.get(id) as Note).id, storable(note.tags))
+    for (const { tag, similar } of refused) tagsHeld.push({ path: id, tag, similar })
+  }
 
   // A note this run held back is still in the old format, so the next run parses it again.
   const heldBack = [...held].some((id) => reparse(id) && stored.has(id))
-  saveFolderState(env, folder.id, { ...after, format: heldBack ? before?.format : folder.format })
+  const heldNow = [
+    ...new Set([...tagsHeld.map(({ path }) => path), ...[...held].filter((id) => heldBefore.has(id))]),
+  ].filter((id) => stored.has(id))
+  saveFolderState(env, folder.id, {
+    ...after,
+    ...(heldNow.length ? { tagsHeld: heldNow } : {}),
+    format: heldBack ? before?.format : folder.format,
+  })
 
   const scansNotRead = notRead.filter(({ reason }) => reason !== undefined).length
   return {
@@ -343,6 +358,7 @@ export const importNotes = async (
     deleted,
     ...(notRead.length ? { notRead } : {}),
     ...(truncated.length ? { truncated } : {}),
+    ...(tagsHeld.length ? { tagsHeld } : {}),
     ...(deletionsSkipped === undefined ? {} : { deletionsSkipped }),
     ...(ocr.read + scansNotRead + ocr.picturesWaiting > 0
       ? {
