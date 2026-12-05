@@ -12,3 +12,10 @@ it("turns a commander or valibot error into an input refusal", () => {
   if (invalid.success) return
   expect(errorObject(new v.ValiError(invalid.issues))).toMatchObject({ error: { code: "validation_error" } })
 })
+
+it("names a store another process held past the wait as store.busy, not as a crash", () => {
+  const locked = Object.assign(new Error("database is locked"), { errcode: 5 })
+  expect(errorObject(new Error("embedding failed", { cause: locked }))).toMatchObject({
+    error: { code: "conflict", reason: "store.busy" },
+  })
+})

@@ -1,5 +1,5 @@
 import { CliError, errorObjectOf, type FailureContext } from "@wirecat/cli-base"
-import { failureContext, storeDamaged } from "@wirecat/cli-core"
+import { failureContext, storeBusy, storeDamaged } from "@wirecat/cli-core"
 import { CommanderError } from "commander"
 import { ValiError } from "valibot"
 import { APP } from "./app.js"
@@ -17,7 +17,7 @@ const recognisable = (error: unknown): unknown => {
       ...(param ? { param } : {}),
     })
   }
-  return storeDamaged(error, `${APP.command} store recover`)
+  return storeBusy(storeDamaged(error, `${APP.command} store recover`))
 }
 
 export const errorObject = (error: unknown) => errorObjectOf(recognisable(error), context)
