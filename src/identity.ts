@@ -24,6 +24,7 @@ export const DESKTOP = {
   docs: "https://github.com/WireCatLabs/files-cli#readme",
   tagline: "Your notes, PDFs and transcripts for your agent",
   syncs: "notes folders",
+  mcpPort: 8751,
   // The default endpoints of the readers and AI models; the owner may point either at another address.
   hosts: ["api.openai.com", "api.anthropic.com", "localhost", "127.0.0.1"],
   userHosts: "the web pages you add as sources, and the address you set for a reader, an AI model or transcription",
