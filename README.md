@@ -17,23 +17,23 @@ that does (`wcat models speech set openai`), and your note files are only read.
 - **You decide what it may change.** Each command can be allowed, asked or denied.
 
 It was part of memo until memo became `wcat`. On its first start it takes over memo's notes settings and folder
-state, see [Moving from memo](docs/configuration.md#moving-from-memo).
+state, see [Moving from memo](https://github.com/WireCatLabs/files-cli/blob/main/docs/configuration.md#moving-from-memo).
 
 ## Quick start
 
-```sh
-pnpm install
-pnpm build
-node dist/bin/files.js doctor
-```
-
-Once it is on npm: `npm install -g @wirecat/files-cli`, then:
+In [WireCat Desktop](https://wirecat.dev/en/download), add Files from the tool list and choose your notes folders when
+it asks. Or in a terminal:
 
 ```sh
-files folders add /path/to/notes
-files sync
+npm install -g @wirecat/files-cli
+files skill install                 # the agent skill, for Claude Code, Codex, Gemini CLI and OpenClaw
+files folders add /path/to/notes    # a folder of notes, an Obsidian vault or a folder of documents
+files sync                          # read what changed
 files search notes "budget"
 ```
+
+files needs no sign-in and no profile. You need Node.js 22.16 or a later 22.x, or Node.js 24 or later. `files doctor`
+needs no network and shows what is set up.
 
 ## Use it with your agent
 
@@ -48,23 +48,23 @@ any other MCP client.
 
 ## What it can do
 
-[docs/commands.md](docs/commands.md) lists every command, and `--help` after any of them shows its flags.
+[docs/commands.md](https://github.com/WireCatLabs/files-cli/blob/main/docs/commands.md) lists every command, and `--help` after any of them shows its flags.
 
 ## Settings and permissions
 
-`files config show` prints the settings. See [docs/configuration.md](docs/configuration.md).
+`files config show` prints the settings. See [docs/configuration.md](https://github.com/WireCatLabs/files-cli/blob/main/docs/configuration.md).
 
 ## Security
 
-See [docs/security.md](docs/security.md), and [SECURITY.md](SECURITY.md) to report a problem.
+See [docs/security.md](https://github.com/WireCatLabs/files-cli/blob/main/docs/security.md), and [SECURITY.md](https://github.com/WireCatLabs/files-cli/blob/main/SECURITY.md) to report a problem.
 
 ## When something goes wrong
 
-Run `files doctor` and see [docs/troubleshooting.md](docs/troubleshooting.md). Report a bug on
+Run `files doctor` and see [docs/troubleshooting.md](https://github.com/WireCatLabs/files-cli/blob/main/docs/troubleshooting.md). Report a bug on
 [GitHub](https://github.com/WireCatLabs/files-cli/issues).
 
 ## Development
 
 Started from [cli-template](https://github.com/WireCatLabs/cli-template). Its design is in
-[docs/dev/DESIGN.md](docs/dev/DESIGN.md), and the working rules are in [AGENTS.md](AGENTS.md). Published as
+[docs/dev/DESIGN.md](https://github.com/WireCatLabs/files-cli/blob/main/docs/dev/DESIGN.md), and the working rules are in [AGENTS.md](https://github.com/WireCatLabs/files-cli/blob/main/AGENTS.md). Published as
 [@wirecat/files-cli](https://www.npmjs.com/package/@wirecat/files-cli).
