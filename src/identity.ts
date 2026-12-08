@@ -8,7 +8,7 @@ export const PACKAGE = "@wirecat/files-cli"
 export const IDENTITY: AppIdentity = {
   command: "files",
   appName: "files-cli",
-  envPrefix: "FILES",
+  envPrefix: "WCFILES",
   description: "notes folders, documents and transcripts on this computer, in the shared local store",
   version: VERSION,
   issues: "https://github.com/WireCatLabs/files-cli/issues/new",

@@ -21,8 +21,8 @@ beforeEach(async () => {
   env = {
     ...process.env,
     MESSAGING_STORE: join(root, "store.db"),
-    FILES_CONFIG_DIR: join(root, "config"),
-    FILES_STATE_DIR: join(root, "state"),
+    WCFILES_CONFIG_DIR: join(root, "config"),
+    WCFILES_STATE_DIR: join(root, "state"),
   }
   const files = {
     "People/Rin.md": "---\naliases: [Navigator]\n---\nProject budget review.",

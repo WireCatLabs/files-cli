@@ -11,7 +11,7 @@ describe("document ingestion", () => {
   it("reads a file kept as too large once the file budget is raised", async () => {
     const root = mkdtempSync(join(tmpdir(), "files-budget-")),
       vault = join(root, "vault")
-    const env = { ...process.env, FILES_STATE_DIR: join(root, "state") }
+    const env = { ...process.env, WCFILES_STATE_DIR: join(root, "state") }
     mkdirSync(vault)
     writeFileSync(join(vault, "big.md"), `# Big\n\n${"synthetic line\n".repeat(140_000)}`)
     const store = await openStore({ path: join(root, "store.db") })
@@ -35,7 +35,7 @@ describe("document ingestion", () => {
   it("imports CSV and extractor text, reports unsupported/unreadable/scan states and notices equal-size edits", async () => {
     const root = mkdtempSync(join(tmpdir(), "files-formats-")),
       vault = join(root, "vault")
-    const env = { ...process.env, FILES_STATE_DIR: join(root, "state") }
+    const env = { ...process.env, WCFILES_STATE_DIR: join(root, "state") }
     mkdirSync(vault)
     const csv = join(vault, "budget.csv")
     writeFileSync(csv, "name,value\nAlpha,100\n")
@@ -84,7 +84,7 @@ describe("document ingestion", () => {
   it("reads a scanned PDF an earlier sync kept as not read once a scan reader is given, and saves its reading", async () => {
     const root = mkdtempSync(join(tmpdir(), "files-scan-pdf-")),
       vault = join(root, "vault")
-    const env = { ...process.env, FILES_STATE_DIR: join(root, "state") }
+    const env = { ...process.env, WCFILES_STATE_DIR: join(root, "state") }
     mkdirSync(vault)
     writeFileSync(join(vault, "scan.pdf"), "%PDF-synthetic")
     const load: LoadEngine = async () => ({
@@ -126,7 +126,7 @@ describe("document ingestion", () => {
   it("does not read a scanned PDF again while the reader refuses every PDF the same way", async () => {
     const root = mkdtempSync(join(tmpdir(), "files-scan-refused-")),
       vault = join(root, "vault")
-    const env = { ...process.env, FILES_STATE_DIR: join(root, "state") }
+    const env = { ...process.env, WCFILES_STATE_DIR: join(root, "state") }
     mkdirSync(vault)
     writeFileSync(join(vault, "lease.pdf"), "%PDF-synthetic")
     const load: LoadEngine = async () => ({

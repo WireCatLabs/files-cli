@@ -14,8 +14,8 @@ it("finds a PDF, Word, sheet, CSV, RTF and text file by their words, a row with 
   const env = {
     ...process.env,
     MESSAGING_STORE: join(root, "store.db"),
-    FILES_CONFIG_DIR: join(root, "config"),
-    FILES_STATE_DIR: join(root, "state"),
+    WCFILES_CONFIG_DIR: join(root, "config"),
+    WCFILES_STATE_DIR: join(root, "state"),
   }
   const run = async (...args: string[]) => {
     const streams = captureStreams()

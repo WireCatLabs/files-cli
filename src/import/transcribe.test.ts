@@ -19,9 +19,9 @@ const setUp = ({ answers = [], detector = true }: { answers?: number[]; detector
     PATH: process.env.PATH,
     HOME: root,
     MESSAGING_STORE: join(root, "m.db"),
-    FILES_CONFIG_DIR: join(root, "config"),
-    FILES_STATE_DIR: join(root, "state"),
-    FILES_NO_UPDATE_CHECK: "1",
+    WCFILES_CONFIG_DIR: join(root, "config"),
+    WCFILES_STATE_DIR: join(root, "state"),
+    WCFILES_NO_UPDATE_CHECK: "1",
     WIRECAT_CONFIG_DIR: join(root, "wirecat"),
   }
   const folder = join(root, "recordings")

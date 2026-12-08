@@ -56,7 +56,7 @@ export const programFor = (options: FilesEnvironment = {}): Command => {
   throwing(program)
   program.hook("preAction", (_root, action) => {
     shareShadowedOptions(action)
-    const log = (options.env ?? process.env).FILES_TEST_ARGV_LOG
+    const log = (options.env ?? process.env).WCFILES_TEST_ARGV_LOG
     if (log) logParsedArgv(log, action)
   })
   provide(program, { tty: true, ...options })

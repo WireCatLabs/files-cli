@@ -47,7 +47,7 @@ beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "folders-"))
   for (const name of ["vault", "plain", "moved"]) mkdirSync(join(root, name))
   mkdirSync(join(root, "vault", ".obsidian"))
-  env = { ...process.env, FILES_CONFIG_DIR: join(root, "config"), MESSAGING_STORE: join(root, "messages.db") }
+  env = { ...process.env, WCFILES_CONFIG_DIR: join(root, "config"), MESSAGING_STORE: join(root, "messages.db") }
 })
 
 describe("folder config", () => {
@@ -77,7 +77,7 @@ describe("files folders", () => {
     expect(id).toMatch(/^\d+$/)
     expect(await run("folders", "add", join(root, "vault"))).toBe(id)
 
-    env = { ...env, FILES_CONFIG_DIR: join(root, "laptop") }
+    env = { ...env, WCFILES_CONFIG_DIR: join(root, "laptop") }
     expect(answerOf(await run("folders", "list", "--json")).items).toEqual([
       { id, name: "vault", format: "obsidian", path: null },
     ])

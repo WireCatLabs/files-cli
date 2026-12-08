@@ -93,7 +93,7 @@ const fileCommands = (options: FilesEnvironment): Command[] => {
 
 export const definition = (options: FilesEnvironment = {}): ProgramDefinition => ({
   app: IDENTITY,
-  // The daily "a newer version exists" line after a command that succeeded; FILES_NO_UPDATE_CHECK turns it off.
+  // The daily "a newer version exists" line after a command that succeeded; WCFILES_NO_UPDATE_CHECK turns it off.
   update,
   // The whole object: cli-core refuses a command by its key only when it gets the permission table too.
   configuration,

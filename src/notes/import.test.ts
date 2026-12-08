@@ -69,8 +69,8 @@ beforeEach(async () => {
   env = {
     ...process.env,
     MESSAGING_STORE: join(root, "messages.db"),
-    FILES_CONFIG_DIR: join(root, "config"),
-    FILES_STATE_DIR: join(root, "state"),
+    WCFILES_CONFIG_DIR: join(root, "config"),
+    WCFILES_STATE_DIR: join(root, "state"),
   }
   write("People/Rin Example.md", "---\naliases: [Rin]\n---\nWorks on the lighthouse project.\n")
   write("Projects/Lighthouse.md", "Kickoff with [[Rin Example]] and [[Kai Sample]].\nBudget is open. #work\n")

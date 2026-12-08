@@ -21,8 +21,8 @@ const places = () => {
     MEMO_STATE_DIR: join(root, "cli-memo", "state"),
     WCAT_CONFIG_DIR: join(root, "wcat", "config"),
     WCAT_STATE_DIR: join(root, "wcat", "state"),
-    FILES_CONFIG_DIR: join(root, "files", "config"),
-    FILES_STATE_DIR: join(root, "files", "state"),
+    WCFILES_CONFIG_DIR: join(root, "files", "config"),
+    WCFILES_STATE_DIR: join(root, "files", "state"),
   }
   return { root, env }
 }
@@ -130,7 +130,7 @@ it("never replaces a key files already keeps", () => {
   const before = new Map(keyring.entries)
   const again = places()
   write(join(again.root, "cli-memo", "config", "config.json"), {})
-  const moved = { ...again.env, FILES_CONFIG_DIR: env.FILES_CONFIG_DIR, MEMO_CONFIG_DIR: again.env.MEMO_CONFIG_DIR }
+  const moved = { ...again.env, WCFILES_CONFIG_DIR: env.WCFILES_CONFIG_DIR, MEMO_CONFIG_DIR: again.env.MEMO_CONFIG_DIR }
   expect(migrateFromMemo(moved, keyring)).toMatchObject({
     keys: [],
   })

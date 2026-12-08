@@ -838,7 +838,7 @@
     "storeReset": null,
     "storage": {
       "app": "files-cli",
-      "env": "FILES"
+      "env": "WCFILES"
     },
     "settings": null
   }

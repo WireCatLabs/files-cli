@@ -15,7 +15,7 @@ const ACCOUNT = ["--account", "import:my-notes"]
 
 const setUp = () => {
   const dir = mkdtempSync(join(tmpdir(), "files-import-"))
-  const env: NodeJS.ProcessEnv = { ...process.env, MESSAGING_STORE: join(dir, "s.db"), FILES_CONFIG_DIR: dir }
+  const env: NodeJS.ProcessEnv = { ...process.env, MESSAGING_STORE: join(dir, "s.db"), WCFILES_CONFIG_DIR: dir }
   const folder = join(dir, "transcripts")
   mkdirSync(join(folder, "2026"), { recursive: true })
   writeFileSync(

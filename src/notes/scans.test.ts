@@ -29,8 +29,8 @@ beforeEach(async () => {
     ...process.env,
     PATH: NODE_ONLY,
     MESSAGING_STORE: join(root, "store.db"),
-    FILES_CONFIG_DIR: join(root, "config"),
-    FILES_STATE_DIR: join(root, "state"),
+    WCFILES_CONFIG_DIR: join(root, "config"),
+    WCFILES_STATE_DIR: join(root, "state"),
   }
   writeFileSync(join(vault, "Harbour.md"), "Harbour plan.\n")
   for (const n of [1, 2, 3, 4, 5])
