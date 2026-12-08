@@ -23,6 +23,7 @@
     "bitrix24-cli",
     "Ollama",
     "wcat",
-    "onnxruntime"
+    "onnxruntime",
+    "embeddinggemma"
   ]
 }
