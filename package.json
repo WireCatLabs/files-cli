@@ -59,8 +59,8 @@
     "docs:spell": "cspell lint --config cspell.json --no-progress --no-summary README.md SECURITY.md CHANGELOG.md AGENTS.md CLAUDE.md 'docs/*.md' 'skills/**/*.md' 'changes/*.md'"
   },
   "dependencies": {
-    "@wirecat/cli-base": "3.2.8",
-    "@wirecat/cli-core": "3.13.0",
+    "@wirecat/cli-base": "3.2.9",
+    "@wirecat/cli-core": "3.13.1",
     "commander": "15.0.0",
     "valibot": "1.5.0",
     "yaml": "2.9.1"
@@ -72,7 +72,7 @@
     "@cspell/dict-ru_ru": "2.3.4",
     "@types/node": "22.20.5",
     "@vitest/coverage-v8": "5.0.5",
-    "@wirecat/cli-testing": "0.7.3",
+    "@wirecat/cli-testing": "0.7.4",
     "cspell": "10.4.0",
     "defuddle": "0.19.6",
     "esbuild": "0.28.2",
