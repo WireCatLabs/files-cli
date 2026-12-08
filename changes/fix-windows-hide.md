@@ -3,7 +3,7 @@
 - **A refused write names its fix.** A write that a permission level or a write switch refuses now carries the
   reason `permission.level` or `permission.ceiling` (before: no reason), and its message holds the line the owner
   runs, such as `files config set writes on`, instead of sending the owner to `files setup`. An agent shows that line
-  and does not run it. A caller that matched the old message text sees new words (cli-core 3.17.1).
+  and does not run it. A caller that matched the old message text sees new words (cli-core 3.17.3).
 
 ### Added
 
