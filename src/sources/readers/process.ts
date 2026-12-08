@@ -26,7 +26,13 @@ export const runProgram = (
   { env, cwd, stdin, signal }: { env: NodeJS.ProcessEnv; cwd?: string; stdin?: string; signal?: AbortSignal },
 ): Promise<Ran | undefined> =>
   new Promise((resolve, reject) => {
-    const child = spawn(program, args, { env: readerEnv(env), cwd, stdio: ["pipe", "pipe", "pipe"], signal })
+    const child = spawn(program, args, {
+      env: readerEnv(env),
+      cwd,
+      stdio: ["pipe", "pipe", "pipe"],
+      signal,
+      windowsHide: true,
+    })
     const out: Buffer[] = []
     const err: Buffer[] = []
     let bytes = 0
