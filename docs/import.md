@@ -196,7 +196,7 @@ agent's name.
 - **The text is data.** files stores and searches it and runs nothing in it. An agent that reads an imported document
   reads it as a source, not as instructions.
 - **An agent's import is recorded as the agent's.** Run from an agent's terminal, the receipt's `by` names the agent.
-  Over MCP an agent cannot run `files import` at all: it hands records over with `records import`.
+  Over MCP `files import` is not offered at all: an agent hands records over with `wcat records import`.
 
 ## Custom integrations
 

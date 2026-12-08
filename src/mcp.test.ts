@@ -120,3 +120,20 @@ it("cuts a note's text at max_chars over MCP, says so, and steps to the whole te
     expect(await mcp.close()).toBe(0)
   }
 })
+
+it("offers an agent no path import and no owner's option: import answers who runs it, notes add takes text only", async () => {
+  const mcp = await mcpOverStdio((streams) =>
+    run(["personal", "mcp", "serve"], { tty: false, keyring: memoryKeyring(), ...streams }),
+  )
+  try {
+    const imported = await mcp.call("files_read", { command: "import", arguments: { path: "/tmp/x" } })
+    expect(imported.isError).toBe(true)
+    expect(JSON.stringify(imported.body)).toContain('\\"import\\" is not offered over MCP')
+    const add = await mcp.call("files_tools_search", { query: "notes add", schema: true })
+    const schema = JSON.stringify(add.body)
+    expect(schema).toContain('"text"')
+    for (const field of ["text_file", "export", "as_owner", "from_app"]) expect(schema).not.toContain(`"${field}"`)
+  } finally {
+    expect(await mcp.close()).toBe(0)
+  }
+})
