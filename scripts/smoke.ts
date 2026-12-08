@@ -66,16 +66,16 @@ try {
     { encoding: "utf8", env: npmEnv, stdio: "pipe" },
   )
   const env = {
-    ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(XDG_|FILES_)/.test(key))),
+    ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(XDG_|WCFILES_)/.test(key))),
     NODE_OPTIONS: "",
     HOME: temp,
     DBUS_SESSION_BUS_ADDRESS: "disabled:",
-    FILES_CONFIG_DIR: join(temp, "config"),
-    FILES_STATE_DIR: join(temp, "state"),
-    FILES_CACHE_DIR: join(temp, "cache"),
+    WCFILES_CONFIG_DIR: join(temp, "config"),
+    WCFILES_STATE_DIR: join(temp, "state"),
+    WCFILES_CACHE_DIR: join(temp, "cache"),
     WIRECAT_STATE_DIR: join(temp, "wirecat"),
     MESSAGING_STORE: join(temp, "never-owner.db"),
-    FILES_NO_UPDATE_CHECK: "1",
+    WCFILES_NO_UPDATE_CHECK: "1",
   }
   const bin = join(installed, "node_modules", name, "dist/bin/files.js")
   const run = (args: string[]) =>

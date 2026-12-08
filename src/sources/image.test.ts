@@ -22,8 +22,8 @@ const fixture = () => {
     PATH: process.env.PATH,
     HOME: root,
     MESSAGING_STORE: join(root, "m.db"),
-    FILES_CONFIG_DIR: join(root, "config"),
-    FILES_STATE_DIR: join(root, "state"),
+    WCFILES_CONFIG_DIR: join(root, "config"),
+    WCFILES_STATE_DIR: join(root, "state"),
     WIRECAT_CONFIG_DIR: join(root, "wirecat"),
   }
   const keyring = memoryKeyring()

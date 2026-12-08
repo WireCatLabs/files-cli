@@ -10,7 +10,7 @@ root=$(cd -- "$(dirname -- "$0")/.." && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-export FILES_CONFIG_DIR="$work/config" FILES_STATE_DIR="$work/state" FILES_CACHE_DIR="$work/cache"
+export WCFILES_CONFIG_DIR="$work/config" WCFILES_STATE_DIR="$work/state" WCFILES_CACHE_DIR="$work/cache"
 export MESSAGING_STORE="$work/wirecat.db"
 export DBUS_SESSION_BUS_ADDRESS="disabled:"
 cli=(node "$root/dist/bin/files.js")

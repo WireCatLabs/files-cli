@@ -18,8 +18,8 @@ const root = mkdtempSync(join(tmpdir(), "files-sources-"))
 const env = {
   ...process.env,
   MESSAGING_STORE: join(root, "m.db"),
-  FILES_CONFIG_DIR: join(root, "config"),
-  FILES_STATE_DIR: join(root, "state"),
+  WCFILES_CONFIG_DIR: join(root, "config"),
+  WCFILES_STATE_DIR: join(root, "state"),
 }
 const agentEnv = { ...env, AI_AGENT: "claude-code" }
 let person: string

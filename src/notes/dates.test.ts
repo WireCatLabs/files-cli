@@ -25,7 +25,7 @@ const vaultWith = async (files: Record<string, string>) => {
   opened.push(store)
   const made = await store.notes.addFolder({ name: "vault", format: "markdown" })
   const folder = { id: made.id, path: vault, format: "markdown" as const }
-  const env = { ...process.env, FILES_STATE_DIR: join(root, "state") }
+  const env = { ...process.env, WCFILES_STATE_DIR: join(root, "state") }
   return { store, folder, env, path, sync: () => importNotes(store, folder, { env }) }
 }
 
