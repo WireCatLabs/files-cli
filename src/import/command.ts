@@ -217,7 +217,8 @@ export const importCommand = (
 ): void => {
   const { print } = answers(program, streams, env)
   byOption(
-    annotate(program.command("import"), { effects: LOCAL_WRITE, output: { entity: "import_receipt" } })
+    // An agent hands records over with `wcat records import`, never a path of this computer.
+    annotate(program.command("import"), { effects: LOCAL_WRITE, output: { entity: "import_receipt" }, mcp: false })
       .summary("bring a folder of documents or a records file into files' search")
       .description(
         "bring a folder of text, Markdown, PDF and Word files, .vtt or .srt transcripts and, with --transcribe, " +
@@ -263,7 +264,10 @@ export const importCommand = (
         command: Command,
       ) => {
         if (isMcpRun(command, env))
-          throw new CliError("permission_error", "an agent over MCP hands records over with records import, not a path")
+          throw new CliError(
+            "permission_error",
+            "an agent over MCP hands records over with `wcat records import`, not a path",
+          )
         if (!given.account?.trim()) await noAccount(env)
         const { provider, account } = sourceOf(given.account)
         const who = await whoRuns(command, env, { asOwner: given.asOwner, question: "import these files as yours?" })

@@ -9,6 +9,7 @@ import {
   LOCAL_WRITE,
   type MessageStore,
   type Note,
+  ownerOnlyOption,
   queryTerms,
   takesRef,
   termField,
@@ -225,7 +226,7 @@ const notesCommandDefinition = (program: Command, streams: Streams, env: NodeJS.
     .description("write a note of your own about messages, people, projects or other notes")
     .argument("[text]", "the note; or --text, or --text-file")
     .option("--text <text>", "the note")
-    .option("--text-file <path>", "read the note from a file; - reads stdin")
+    .addOption(ownerOnlyOption("--text-file <path>", "read the note from a file; - reads stdin"))
     .option("--title <title>", "a title")
     .option(
       "--subject <ref>",
@@ -234,7 +235,7 @@ const notesCommandDefinition = (program: Command, streams: Streams, env: NodeJS.
     )
     .option("--meeting <id>", "also about this meeting, by its store id, with --account")
   writeOptions(noteAdd, `the account of --meeting: ${MEETING_WRITE_HELP}`)
-    .option("--export [dir]", "also write it as a file — to this folder, or notes.export.dir")
+    .addOption(ownerOnlyOption("--export [dir]", "also write it as a file — to this folder, or notes.export.dir"))
     .option("--format <format>", `the file's format: ${DIALECTS.join(", ")}`, formatOf)
     .action(
       async (
@@ -290,8 +291,8 @@ const notesCommandDefinition = (program: Command, streams: Streams, env: NodeJS.
     .argument("<id>", "note:<id>")
     .requiredOption("--revision <n>", "its current revision, so an edit made meanwhile is not lost", positive)
     .option("--text <text>", "the new text")
-    .option("--text-file <path>", "read the new text from a file; - reads stdin")
-    .option("--export [dir]", "also rewrite its file — in this folder, or notes.export.dir")
+    .addOption(ownerOnlyOption("--text-file <path>", "read the new text from a file; - reads stdin"))
+    .addOption(ownerOnlyOption("--export [dir]", "also rewrite its file — in this folder, or notes.export.dir"))
     .option("--format <format>", `the file's format: ${DIALECTS.join(", ")}`, formatOf)
     .action(
       async (

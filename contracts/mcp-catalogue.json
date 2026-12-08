@@ -20,7 +20,6 @@
   "sources suggest": "read",
   "sources readers list": "read",
   "sources readers set": "read",
-  "import": "read",
   "sync": "read",
   "search notes": "read",
   "store info": "read",

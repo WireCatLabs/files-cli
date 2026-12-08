@@ -2,7 +2,7 @@ import { openSync } from "node:fs"
 import { createInterface } from "node:readline"
 import { ReadStream } from "node:tty"
 import { CliError } from "@wirecat/cli-base"
-import { environmentOf } from "@wirecat/cli-core"
+import { environmentOf, ownerOnlyOption } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { terminalOf } from "./terminal.js"
 
@@ -90,14 +90,19 @@ export const whoRuns = async (
 }
 
 /** An app's claim, not a check: anything that runs files can pass it, so it is no security boundary. */
+// Both are the owner's, so an MCP tool never offers them (whoRuns ignores them for an MCP run anyway).
 const fromAppOption = (command: Command) =>
-  command.option("--from-app", "you did this in WireCat Desktop: record it as yours, with no terminal question")
+  command.addOption(
+    ownerOnlyOption("--from-app", "you did this in WireCat Desktop: record it as yours, with no terminal question"),
+  )
 
 export const byOption = (command: Command) =>
   fromAppOption(
-    command.option(
-      "--as-owner",
-      "act as you although an agent's terminal runs files (AI_AGENT or CLAUDECODE set); asks y/N at the terminal",
+    command.addOption(
+      ownerOnlyOption(
+        "--as-owner",
+        "act as you although an agent's terminal runs files (AI_AGENT or CLAUDECODE set); asks y/N at the terminal",
+      ),
     ),
   )
 
