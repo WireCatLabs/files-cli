@@ -10,6 +10,10 @@ Notable changes to `@wirecat/files-cli`. One section per version, newest first.
   it: a call answers that the owner runs `files <profile> import …` or `wcat records import` in a terminal.
 - **Options that read or write a path, or speak for the owner, are terminal-only.** `notes add|edit --text-file` and
   `--export`, and `--from-app` and `--as-owner`, are not in the MCP tools' schemas; an agent passes the text itself.
+- **Rename `FILES_*` to `WCFILES_*`.** From this release files reads only the `WCFILES_` names (`WCFILES_PROFILE`,
+  `WCFILES_CONFIG_DIR`, `WCFILES_STATE_DIR`, `WCFILES_CACHE_DIR`, `WCFILES_READ_ONLY`, `WCFILES_NO_UPDATE_CHECK`,
+  `WCFILES_EMBEDDING_DIMS`); the old `FILES_*` names do nothing. Rename them in your shell profile, scripts, cron jobs
+  and systemd units, and restart a running `mcp serve`.
 
 ### Fixed
 
