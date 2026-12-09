@@ -25,7 +25,7 @@ In [WireCat Desktop](https://wirecat.dev/en/download), add Files from the tool l
 it asks. Or in a terminal:
 
 ```sh
-npm install -g @wirecat/files-cli
+pnpm add -g @wirecat/files-cli   # or: npm install -g @wirecat/files-cli
 files skill install                 # the agent skill, for Claude Code, Codex, Gemini CLI and OpenClaw
 files folders add /path/to/notes    # a folder of notes, an Obsidian vault or a folder of documents
 files sync                          # read what changed
@@ -34,6 +34,8 @@ files search notes "budget"
 
 files needs no sign-in and no profile. You need Node.js 22.16 or a later 22.x, or Node.js 24 or later. `files doctor`
 needs no network and shows what is set up.
+
+More: [install and set up](https://github.com/WireCatLabs/files-cli/blob/main/docs/installation.md).
 
 ## Use it with your agent
 
