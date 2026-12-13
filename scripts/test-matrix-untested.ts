@@ -16,6 +16,13 @@ export const UNTESTED: { command: string; option?: string; reason: string }[] = 
     reason: "Commander answers before any command runs, so the trace never sees it; `pnpm version:check` checks it",
   },
   {
+    command: "",
+    option: "--credential-storage",
+    reason:
+      "a global option of cli-core's shared program, which files adds nothing to; cli-core's " +
+      "src/cli/token-session.test.ts drives it",
+  },
+  {
     command: "mcp server start",
     reason:
       "starts a detached `mcp serve --http` from the built entry; cli-core tests mcpServerCommand, and the background run was checked by hand against dist/",

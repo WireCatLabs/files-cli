@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**144 ✅ · 29 ⛔ · 1 ❌** — 54 commands, 120 options.
+**144 ✅ · 30 ⛔ · 0 ❌** — 54 commands, 120 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -174,7 +174,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | *global* | `--timeout` | ✅ |  |
 | *global* | `--offline` | ✅ |  |
 | *global* | `--no-input` | ✅ |  |
-| *global* | `--credential-storage` | ❌ |  |
+| *global* | `--credential-storage` | ⛔ | a global option of cli-core's shared program, which files adds nothing to; cli-core's src/cli/token-session.test.ts drives it |
 | *global* | `--max-input-bytes` | ✅ |  |
 | *global* | `--max-output-bytes` | ✅ |  |
 | *global* | `--brief` | ✅ |  |
