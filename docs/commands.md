@@ -458,7 +458,7 @@ files sources suggest <ref> [options]
 | `--subject <ref>` | who or what every fact is about: person:, organization:, project: or task:. |
 | `--rescan` | read it again although this reader already read this text. |
 
-**Returns:** source suggestion — ref, reader, model, leaves_computer, reused, batch, fingerprint, status, and 3 more; every field: files commands info sources suggest
+**Returns:** source suggestion — ref, reader, model, leaves_computer, reused, batch, fingerprint, status, and 5 more; every field: files commands info sources suggest
 
 **Example:** `files sources suggest <ref>`
 
