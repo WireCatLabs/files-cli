@@ -4,7 +4,6 @@ import { dirname, join } from "node:path"
 import { isCliError } from "@wirecat/cli-base"
 import { NOTE_EXTENSIONS } from "../notes/files.js"
 import { readFile } from "../sources/read.js"
-import type { Hearing } from "./audio.js"
 import {
   type FoundFile,
   type ReadDocument,
@@ -158,10 +157,8 @@ export const exportHintOf = async (file: FoundFile): Promise<string | undefined>
   return undefined
 }
 
-/** The reader of a file found in a folder, or why it is skipped; recordings were heard before, in `heard`. */
-export const readerOf = async (file: FoundFile, heard: ReadonlyMap<string, Hearing>): Promise<Reader | string> => {
-  const recording = heard.get(file.path)
-  if (recording) return async () => recording
+/** The reader of a file found in a folder, or why it is skipped; a recording is heard, not read. */
+export const readerOf = async (file: FoundFile): Promise<Reader | string> => {
   const hint = await exportHintOf(file)
   if (hint) return hint
   if (TEXT_EXTENSIONS[file.extension]) return readTextFile

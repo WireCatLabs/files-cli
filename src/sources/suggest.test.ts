@@ -254,6 +254,15 @@ describe("sources suggest", () => {
     expect(generate?.body).toMatchObject({ model: "llama3.2:latest", stream: false, format: "json" })
   })
 
+  it("says how much of a long source the reader was given", async () => {
+    const long = (await run(["sources", "add", "-", "--from-app"], { stdin: `${TEXT}\n${"word ".repeat(30_000)}` }))
+      .body
+    const read = async (source: string) => suggest([source, "--provider=ollama", "--model=llama3.2", "--from-app"])
+    expect(await read(long.ref)).toMatchObject({ read_chars: 120_000, text_chars: expect.any(Number) })
+    expect((await read(long.ref)).text_chars).toBeGreaterThan(150_000)
+    expect(await read(ref)).toMatchObject({ read_chars: TEXT.length, text_chars: TEXT.length })
+  })
+
   it("reads with Ollama at another port on this computer, never at another computer", async () => {
     await expect(
       run([

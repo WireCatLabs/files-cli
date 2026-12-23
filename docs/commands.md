@@ -458,7 +458,7 @@ files sources suggest <ref> [options]
 | `--subject <ref>` | who or what every fact is about: person:, organization:, project: or task:. |
 | `--rescan` | read it again although this reader already read this text. |
 
-**Returns:** source suggestion — ref, reader, model, leaves_computer, reused, batch, fingerprint, status, and 3 more; every field: files commands info sources suggest
+**Returns:** source suggestion — ref, reader, model, leaves_computer, reused, batch, fingerprint, status, and 5 more; every field: files commands info sources suggest
 
 **Example:** `files sources suggest <ref>`
 
@@ -577,7 +577,7 @@ files search notes <query> [options]
 | `--filter <query>` | another query every note must match. |
 | `--source <accounts>` | only these notes accounts, separated by commas: notes:internal for the notes you wrote, notes:<folder id> as a hit shows it, or notes. |
 
-**Returns:** note hit — ref, source, folder_id, path, title, updated_at, kind, provider, and 7 more; every field: files commands info search notes
+**Returns:** note hit — ref, source, folder_id, path, title, updated_at, kind, provider, and 9 more; every field: files commands info search notes
 
 **Next usually:** `files notes show <note>`
 
@@ -875,7 +875,7 @@ files config set <setting> <value> [options]
 
 | Argument | | What it is |
 |---|---|---|
-| `setting` | required | one of: limit, timeout_ms, color, record, record_input, keep_runs_for_days, keep_successful_runs_for_days, keep_store_runs_for_days, runs_size_limit_mb, permissions, requests_per_minute, search_reranker, embedding_provider, embedding_model, embedding_base_url, embedding_dims, models, read_scans, update_check, skill_hint, notes, sources, writes, writes.all, search_stemmers.cyrillic, search_stemmers.latin, owner_languages, long_command_timeout, vector_backend, crm.<provider>:<account>.links, crm.<provider>:<account>.company-types, crm.<provider>:<account>.scope, crm.<provider>:<account>.unassigned, crm.<provider>:<account>.self, crm.<provider>:<account>.stage-tasks, crm.<provider>:<account>.activities, crm.<provider>:<account>.owner-link, crm.<provider>:<account>.files.max_files, crm.<provider>:<account>.files.max_file_mb, crm.<provider>:<account>.files.max_run_mb, crm.<provider>:<account>.files.run_minutes, crm.<provider>:<account>.files.days, crm.<provider>:<account>.files.max_total_mb. |
+| `setting` | required | one of: limit, timeout_ms, color, record, record_input, keep_runs_for_days, keep_successful_runs_for_days, keep_store_runs_for_days, runs_size_limit_mb, permissions, requests_per_minute, search_reranker, embedding_provider, embedding_model, embedding_base_url, embedding_dims, models, read_scans, update_check, skill_hint, notes, sources, writes, writes.all, search_stemmers.cyrillic, search_stemmers.latin, owner_languages, long_command_timeout, vector_backend, store_compact, crm.<provider>:<account>.links, crm.<provider>:<account>.company-types, crm.<provider>:<account>.scope, crm.<provider>:<account>.unassigned, crm.<provider>:<account>.self, crm.<provider>:<account>.stage-tasks, crm.<provider>:<account>.activities, crm.<provider>:<account>.owner-link, crm.<provider>:<account>.files.max_files, crm.<provider>:<account>.files.max_file_mb, crm.<provider>:<account>.files.max_run_mb, crm.<provider>:<account>.files.run_minutes, crm.<provider>:<account>.files.days, crm.<provider>:<account>.files.max_total_mb. |
 | `value` | required | a number, true or false; for a group tg:work,max:Alice,email:me@x. |
 
 | Option | What it does |
@@ -896,7 +896,7 @@ files config unset <setting> [options]
 
 | Argument | | What it is |
 |---|---|---|
-| `setting` | required | one of: limit, timeout_ms, color, record, record_input, keep_runs_for_days, keep_successful_runs_for_days, keep_store_runs_for_days, runs_size_limit_mb, permissions, requests_per_minute, search_reranker, embedding_provider, embedding_model, embedding_base_url, embedding_dims, models, read_scans, update_check, skill_hint, notes, sources, writes, writes.all, search_stemmers.cyrillic, search_stemmers.latin, owner_languages, long_command_timeout, vector_backend, crm.<provider>:<account>.links, crm.<provider>:<account>.company-types, crm.<provider>:<account>.scope, crm.<provider>:<account>.unassigned, crm.<provider>:<account>.self, crm.<provider>:<account>.stage-tasks, crm.<provider>:<account>.activities, crm.<provider>:<account>.owner-link, crm.<provider>:<account>.files.max_files, crm.<provider>:<account>.files.max_file_mb, crm.<provider>:<account>.files.max_run_mb, crm.<provider>:<account>.files.run_minutes, crm.<provider>:<account>.files.days, crm.<provider>:<account>.files.max_total_mb. |
+| `setting` | required | one of: limit, timeout_ms, color, record, record_input, keep_runs_for_days, keep_successful_runs_for_days, keep_store_runs_for_days, runs_size_limit_mb, permissions, requests_per_minute, search_reranker, embedding_provider, embedding_model, embedding_base_url, embedding_dims, models, read_scans, update_check, skill_hint, notes, sources, writes, writes.all, search_stemmers.cyrillic, search_stemmers.latin, owner_languages, long_command_timeout, vector_backend, store_compact, crm.<provider>:<account>.links, crm.<provider>:<account>.company-types, crm.<provider>:<account>.scope, crm.<provider>:<account>.unassigned, crm.<provider>:<account>.self, crm.<provider>:<account>.stage-tasks, crm.<provider>:<account>.activities, crm.<provider>:<account>.owner-link, crm.<provider>:<account>.files.max_files, crm.<provider>:<account>.files.max_file_mb, crm.<provider>:<account>.files.max_run_mb, crm.<provider>:<account>.files.run_minutes, crm.<provider>:<account>.files.days, crm.<provider>:<account>.files.max_total_mb. |
 
 | Option | What it does |
 |---|---|
@@ -1005,7 +1005,7 @@ the store file: where it is, its size, its schema against the one this tool spea
 files store info
 ```
 
-**Returns:** store info — path, exists, schema, opens, error, bytes, journal_mode, pages, and 12 more; every field: files commands info store info
+**Returns:** store info — path, exists, schema, opens, error, bytes, journal_mode, pages, and 13 more; every field: files commands info store info
 
 **Example:** `files store info`
 

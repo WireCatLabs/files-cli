@@ -10,7 +10,7 @@ import { subjectOf } from "../people/subject.js"
 import { importRecords, type Receipt } from "../records/input.js"
 import { receiptText } from "../records/receipt.js"
 import { sourceOf } from "../records/source.js"
-import { type Hear, hearAll, hearShared, type SpeechSeams } from "./audio.js"
+import { AUDIO_EXTENSIONS, type Hear, type Hearing, hearShared, recordingsHeard, type SpeechSeams } from "./audio.js"
 import {
   DOCUMENT_TYPE,
   documentFields,
@@ -148,7 +148,7 @@ const folderImport = async (
     if (errnoOf(error) === "ENOENT") throw new CliError("not_found", `no file or folder ${path}`, { path })
     throw error
   }
-  const heard = await hearAll(store, found.files, {
+  const hearOne = recordingsHeard(store, {
     provider,
     account,
     type: DOCUMENT_TYPE,
@@ -157,6 +157,11 @@ const folderImport = async (
     hear,
     env,
   })
+  const recordings = found.files.filter((file) => AUDIO_EXTENSIONS.has(file.extension))
+  const others = found.files.filter((file) => !AUDIO_EXTENSIONS.has(file.extension))
+  const heard = new Map<string, Hearing>()
+  // A dry run holds the store for its length, so its recordings are looked at before it starts.
+  if (dryRun) for (const file of recordings) heard.set(file.path, await hearOne(file))
   const skipped = [...found.skipped]
   const cut: string[] = []
   const fileOf = new Map<string, string>()
@@ -164,13 +169,19 @@ const folderImport = async (
   const batch = `files-import-${new Date().toISOString()}${by === "owner" ? "" : `-by-${by}`}`
   async function* lines(): AsyncIterable<string> {
     yield JSON.stringify({ schema_version: 1, source: { provider, account, batch_id: batch } })
-    for (const file of found.files) {
-      const reader = await readerOf(file, heard).catch(unreadable)
+    // Recordings first: a model that is missing stops the import before any record is written.
+    for (const file of [...recordings, ...others]) {
+      const reader = AUDIO_EXTENSIONS.has(file.extension)
+        ? async () => heard.get(file.path) ?? (await hearOne(file))
+        : await readerOf(file).catch(unreadable)
       if (typeof reader === "string") {
         skipped.push({ path: file.relative, reason: reader })
         continue
       }
-      const read = await reader(file).catch((error: unknown) => ({ refused: unreadable(error) }))
+      const read = await reader(file).catch((error: unknown) => {
+        if (AUDIO_EXTENSIONS.has(file.extension)) throw error
+        return { refused: unreadable(error) }
+      })
       if ("refused" in read) {
         skipped.push({ path: file.relative, reason: read.refused })
         continue
@@ -183,7 +194,13 @@ const folderImport = async (
       yield JSON.stringify(record)
     }
   }
-  const receipt = await ingestLines(store, lines(), { account, dryRun, ...(onIssue ? { onIssue } : {}) })
+  const receipt = await ingestLines(store, lines(), {
+    account,
+    dryRun,
+    // Each transcript is saved before the next recording is heard: hearing takes minutes and may be paid for.
+    ...(transcribe && recordings.length ? { chunk: 1 } : {}),
+    ...(onIssue ? { onIssue } : {}),
+  })
   // A file whose text looks like a credential is refused alone; the owner sees it beside the other skipped files.
   const secret = (one: (typeof receipt.errors)[number]) =>
     one.code === "record.secret-field" && one.key !== undefined && fileOf.has(one.key)
@@ -196,9 +213,18 @@ const folderImport = async (
 
 /** A known export given alone takes the folder path, which skips it with the command that reads it. */
 const isKnownExport = async (path: string) => {
-  const found = await walk(path).catch(() => undefined)
+  const found = await walk(path).catch(() => {
+    // The import that follows walks the same path and names what it cannot read.
+    return undefined
+  })
   const [file] = found?.files ?? []
-  return file !== undefined && (await exportHintOf(file).catch(() => undefined)) !== undefined
+  return (
+    file !== undefined &&
+    (await exportHintOf(file).catch(() => {
+      // A file that cannot be opened is no known export; the import that follows says why it was not read.
+      return undefined
+    })) !== undefined
+  )
 }
 
 export const importText = (receipt: ImportReceipt): string =>

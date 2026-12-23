@@ -17,7 +17,8 @@ export const READER_BOT = "files-reader"
 
 const MOST_FACTS = 16
 const STATEMENT_CHARS = 2000
-const READ_CHARS = 120_000
+/** A longer source is read up to here, and the answer says so. */
+export const READ_CHARS = 120_000
 
 const SYSTEM = [
   "You read one source the owner saved and propose the facts in it worth remembering.",
@@ -129,7 +130,10 @@ const knownFacts = async (store: MessageStore, ref: string) => {
   const known = new Map<string, string>()
   for (const { from } of links) {
     if (!from.startsWith("fact:")) continue
-    const fact = await store.facts.get(from).catch(() => undefined)
+    const fact = await store.facts.get(from).catch(() => {
+      // A link can outlive its fact; a fact that is gone is not a known one.
+      return undefined
+    })
     if (fact && fact.status !== "rejected") known.set(folded(fact.statement), from)
   }
   return known

@@ -102,7 +102,10 @@ export const walk = async (root: string): Promise<{ files: FoundFile[]; skipped:
         skipped.push({ path: shown, reason: refusedLink })
         continue
       }
-      const resolved = await realpath(path).catch(() => undefined)
+      const resolved = await realpath(path).catch(() => {
+        // Listed under `skipped` just below.
+        return undefined
+      })
       if (resolved === undefined) {
         skipped.push({ path: shown, reason: "could not be read" })
         continue

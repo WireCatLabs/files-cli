@@ -13,6 +13,7 @@ import {
   type ScanReader,
   scanRetry,
 } from "@wirecat/cli-core/documents"
+import { unreadable as whyUnreadable } from "../import/files.js"
 import { MIMES } from "../sources/read.js"
 import type { BoundFolder } from "./bound.js"
 import { noteFileTime } from "./dates.js"
@@ -69,6 +70,20 @@ export const missingFolder = (path: string): string =>
   `the notes folder ${path} is missing — connect its disk; if it moved, files folders update <id> <new path>`
 
 const inside = (folder: string, path: string): string => relative(folder, path).split(sep).join("/")
+
+/** The system's own error for one file, such as EACCES; anything else is a fault of the run and is thrown on. */
+const fileError = (error: unknown): Error => {
+  if (error instanceof Error && !isCliError(error) && "syscall" in error) return error
+  throw error
+}
+
+const orError = <T>(work: () => T): T | Error => {
+  try {
+    return work()
+  } catch (error) {
+    return fileError(error)
+  }
+}
 
 export const folderNotes = async (store: MessageStore, folderId: string): Promise<Note[]> => {
   const notes: Note[] = []
@@ -162,7 +177,27 @@ export const importNotes = async (
     entry?.status === "needs-agent" &&
     scanned(id) &&
     (entry.reason === undefined || (entry.reason !== refused && scanRetry(scans, entry.reason)))
-  const files = noteFiles(folder.path, ignore, [...NOTE_EXTENSIONS, ...PICTURE_EXTENSIONS], { skipExported: false })
+  const keepAsBefore = (id: string) => {
+    held.add(id)
+    const [previous, wasNotRead] = [before?.files[id], before?.notRead?.[id]]
+    if (previous === undefined) delete after.files[id]
+    else after.files[id] = previous
+    if (wasNotRead) notReadNow[id] = wasNotRead
+  }
+  // Not kept in the state file: the next run tries it again, whatever its change time says.
+  const notOpened = (id: string, error: unknown) => {
+    keepAsBefore(id)
+    notRead.push({ path: id, status: "unreadable", reason: whyUnreadable(error) })
+  }
+  const files = noteFiles(folder.path, ignore, [...NOTE_EXTENSIONS, ...PICTURE_EXTENSIONS], {
+    skipExported: false,
+    onUnreadable: (dir, error) => {
+      const id = inside(folder.path, dir)
+      for (const known of new Set([...stored.keys(), ...Object.keys(before?.files ?? {})]))
+        if (known.startsWith(`${id}/`)) keepAsBefore(known)
+      notRead.push({ path: id, status: "unreadable", reason: whyUnreadable(error) })
+    },
+  })
   onFile(0, files.length)
   for (const [index, path] of files.entries()) {
     if (index > 0) onFile(index - read.length, files.length)
@@ -177,12 +212,14 @@ export const importNotes = async (
       continue
     }
     if (skipped(id) || waiting) {
-      held.add(id)
-      if (previous !== undefined) after.files[id] = previous
-      if (wasNotRead) notReadNow[id] = wasNotRead
+      keepAsBefore(id)
       continue
     }
-    const stat = statSync(path)
+    const stat = orError(() => statSync(path))
+    if (stat instanceof Error) {
+      notOpened(id, stat)
+      continue
+    }
     mtimes.set(id, stat.mtimeMs)
     const stamp = `${stat.mtimeMs}:${stat.size}:`
     const exported = previous?.startsWith(`${MEMO}${stamp}`)
@@ -205,11 +242,20 @@ export const importNotes = async (
       continue
     }
     // Only a file that changed is opened, so this check costs nothing on an untouched folder.
-    if (TEXT_NOTE.test(id) && readMemoId(path) !== null) {
+    const memo = TEXT_NOTE.test(id) ? orError(() => readMemoId(path)) : null
+    if (memo instanceof Error) {
+      notOpened(id, memo)
+      continue
+    }
+    if (memo !== null) {
       after.files[id] = `${MEMO}${stamp}`
       continue
     }
-    const bytes = await readWhole(path)
+    const bytes = await readWhole(path).catch(fileError)
+    if (bytes instanceof Error) {
+      notOpened(id, bytes)
+      continue
+    }
     const hash = createHash("sha256").update(bytes).digest("hex")
     after.files[id] = `${stamp}${hash}`
     read.push({ id, path, bytes: isPicturePath(id) ? null : bytes, hash })
@@ -252,7 +298,12 @@ export const importNotes = async (
         extraction = { status: "extracted", text, extractor: scans.extractor ?? "ocr" }
         ocr.read++
       } catch (error) {
-        if (!isCliError(error) || error.code !== "validation_error") throw error
+        if (!isCliError(error)) {
+          notOpened(id, fileError(error))
+          if (!stored.has(id)) listed.delete(id)
+          continue
+        }
+        if (error.code !== "validation_error") throw error
         notReadAs(id, "needs-agent", undefined, error.message)
         continue
       }
@@ -348,7 +399,7 @@ export const importNotes = async (
     format: heldBack ? before?.format : folder.format,
   })
 
-  const scansNotRead = notRead.filter(({ reason }) => reason !== undefined).length
+  const scansNotRead = notRead.filter(({ status, reason }) => status === "needs-agent" && reason !== undefined).length
   return {
     folder: folder.path,
     folderId: folder.id,

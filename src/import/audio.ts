@@ -166,13 +166,12 @@ export const timedText = (pieces: readonly TimedText[]) =>
 export type Hearing = ReadDocument | { refused: string }
 
 /**
- * Hears every recording before the import writes anything: a dry run holds the store for its length, and a model
- * that is missing stops the import before any record is written. A recording whose bytes match the hash its
- * document keeps is not heard again; its stored text is sent unchanged, so a stopped run resumes where it stopped.
+ * Hears one recording at a time, so each transcript can be saved before the next one is heard. A recording whose bytes
+ * match the hash its document keeps is not heard again; its stored text is sent unchanged, so a stopped run resumes
+ * where it stopped.
  */
-export const hearAll = async (
+export const recordingsHeard = (
   store: Pick<MessageStore, "records">,
-  files: readonly FoundFile[],
   {
     provider,
     account,
@@ -190,41 +189,23 @@ export const hearAll = async (
     hear: Hear
     env: NodeJS.ProcessEnv
   },
-): Promise<Map<string, Hearing>> => {
-  const heard = new Map<string, Hearing>()
+): ((file: FoundFile) => Promise<Hearing>) => {
   let heardNow = 0
   let stopped: string | undefined
-  for (const file of files) {
-    if (!AUDIO_EXTENSIONS.has(file.extension)) continue
-    if (!transcribe) {
-      heard.set(file.path, { refused: "a recording: add --transcribe to hear it" })
-      continue
-    }
-    if (file.stat.size > AUDIO_BYTES) {
-      heard.set(file.path, { refused: `larger than ${AUDIO_BYTES / 1024 ** 3} GiB` })
-      continue
-    }
+  return async (file) => {
+    if (!transcribe) return { refused: "a recording: add --transcribe to hear it" }
+    if (file.stat.size > AUDIO_BYTES) return { refused: `larger than ${AUDIO_BYTES / 1024 ** 3} GiB` }
     const bytes = await readBytes(file.path).catch((error: unknown) => unreadable(error))
-    if (typeof bytes === "string") {
-      heard.set(file.path, { refused: bytes })
-      continue
-    }
+    if (typeof bytes === "string") return { refused: bytes }
     const sha256 = sha256Of(bytes)
     const stored = await store.records.get({ provider, account, type, externalId: idOfPath(file.relative) })
     const fields = stored?.deletedAt === null ? (stored.fields as Partial<ReadDocument>) : undefined
     const kept = (fields?.metadata as { sha256?: unknown } | undefined)?.sha256
     if (fields && kept === sha256 && typeof fields.text === "string" && typeof fields.title === "string") {
-      heard.set(file.path, { title: fields.title, text: fields.text, metadata: fields.metadata ?? {} })
-      continue
+      return { title: fields.title, text: fields.text, metadata: fields.metadata ?? {} }
     }
-    if (dryRun) {
-      heard.set(file.path, { refused: "a dry run does not transcribe; the import hears it" })
-      continue
-    }
-    if (stopped) {
-      heard.set(file.path, { refused: `not heard: ${stopped}` })
-      continue
-    }
+    if (dryRun) return { refused: "a dry run does not transcribe; the import hears it" }
+    if (stopped) return { refused: `not heard: ${stopped}` }
     let result: Heard
     try {
       result = await hear(bytes, env)
@@ -235,20 +216,15 @@ export const hearAll = async (
       if ((error instanceof Error && STOPS_RUN.has(error)) || isMissingModel(error)) {
         if (heardNow === 0) throw error
         stopped = message
-        heard.set(file.path, { refused: `not heard: ${stopped}` })
-        continue
+        return { refused: `not heard: ${stopped}` }
       }
-      heard.set(file.path, { refused: `could not be heard: ${message}` })
-      continue
+      return { refused: `could not be heard: ${message}` }
     }
     heardNow++
     const { pieces, model, engine, seconds } = result
     const text = timedText(pieces)
-    if (!text) {
-      heard.set(file.path, { refused: "no speech was heard in it" })
-      continue
-    }
-    heard.set(file.path, {
+    if (!text) return { refused: "no speech was heard in it" }
+    return {
       title: titleOfName(file.relative),
       text,
       metadata: {
@@ -256,7 +232,6 @@ export const hearAll = async (
         sha256,
         audio: { seconds: Math.round(seconds * 10) / 10, model, ...(engine ? { engine } : {}), pieces: pieces.length },
       },
-    })
+    }
   }
-  return heard
 }

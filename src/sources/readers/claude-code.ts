@@ -30,7 +30,9 @@ export const claudeCode: Reader = {
     let signedIn = false
     try {
       signedIn = (JSON.parse(status?.stdout ?? "") as { loggedIn?: unknown }).loggedIn === true
-    } catch {}
+    } catch {
+      // An answer that is not JSON does not say it is signed in.
+    }
     return {
       available: true,
       signedIn,

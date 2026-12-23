@@ -30,7 +30,9 @@ export const importNotesMap = async (
   let done: string[] = []
   try {
     done = JSON.parse(readFileSync(donePath(env), "utf8")) as string[]
-  } catch {}
+  } catch {
+    // No record of what was done yet, or a damaged one: every entry is looked at again.
+  }
   const pending = Object.entries(map).filter(([uid]) => !done.includes(uid))
   if (pending.length === 0) return 0
   const byFolder = new Map<string, Map<string, string>>()

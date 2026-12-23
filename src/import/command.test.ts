@@ -283,6 +283,22 @@ it("stops before writing anything when the local speech model is not downloaded"
   expect(await f.record(idOfPath("notes.txt"))).toBeUndefined()
 })
 
+it("saves each transcript before it hears the next recording, and leaves the text files for after them", async () => {
+  const f = setUp()
+  for (const name of ["a.ogg", "b.ogg"]) writeFileSync(join(f.folder, name), Buffer.from(`synthetic ${name}`))
+  const saved: unknown[] = []
+  const hear: Hear = async () => {
+    saved.push([(await f.record(idOfPath("a.ogg")))?.fields.text, (await f.record(idOfPath("notes.txt")))?.fields.text])
+    return { model: "parakeet-v3", seconds: 3, pieces: [{ start: 0, end: 3, text: "Hello." }] }
+  }
+  const answer = await f.run(["import", f.folder, ...ACCOUNT, "--transcribe"], {}, hear)
+  expect(saved).toEqual([
+    [undefined, undefined],
+    ["[00:00] Hello.", undefined],
+  ])
+  expect(answer).toMatchObject({ created: 4, files: 4, skipped: [] })
+})
+
 it("skips one recording that cannot be heard and imports the rest", async () => {
   const f = setUp()
   writeFileSync(join(f.folder, "good.ogg"), Buffer.from("synthetic good"))
