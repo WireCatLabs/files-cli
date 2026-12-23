@@ -1,4 +1,5 @@
 import {
+  chmodSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -79,6 +80,16 @@ beforeEach(async () => {
   mkdirSync(join(vault, ".obsidian"))
   await run("folders", "add", vault)
 })
+
+const idOf = async (path: string) => {
+  const store = await openStore({ env })
+  try {
+    const { items } = await store.notes.notes({ source: "file", limit: 100, offset: 0 })
+    return items.find((note) => note.path === path)?.id as string
+  } finally {
+    await store.close()
+  }
+}
 
 describe("files sync", () => {
   it("refuses a folder with no id, naming both ways to give it one", async () => {
@@ -181,6 +192,35 @@ describe("files sync", () => {
     expect(skipped.notes[0]).toMatchObject({ notes: 4, deleted: 0 })
     expect(next.notes[0]).toMatchObject({ notes: 4, changed: 0, deleted: 0 })
     expect(paths((await json("search", "notes", "dreams")).items)).toEqual(["Psychology/Private Notes.md"])
+  })
+
+  // Windows has no read permission bit to take away, and root reads whatever the bits say.
+  const withPermissions = it.skipIf(process.platform === "win32" || process.getuid?.() === 0)
+
+  withPermissions("goes on past a file and a folder it may not open, and keeps their notes", async () => {
+    await run("sync")
+    const before = await idOf("Projects/Harbour.md")
+    write("People/Rin Example.md", "Changed, and then locked.\n")
+    write("Zoo.md", "written after the locked ones\n")
+    const locked = [join(vault, "Projects"), join(vault, "People/Rin Example.md")]
+    for (const path of locked) chmodSync(path, 0)
+    let synced: Record<string, unknown>
+    try {
+      synced = (await json("sync")).notes[0]
+    } finally {
+      for (const path of locked) chmodSync(path, 0o755)
+    }
+    expect(synced).toMatchObject({ deleted: 0, changed: 1, notes: 5 })
+    expect(synced.not_read).toEqual([
+      { path: "Projects", status: "unreadable", reason: "no permission to read it" },
+      { path: "People/Rin Example.md", status: "unreadable", reason: "no permission to read it" },
+    ])
+    expect(synced.ocr).toBeUndefined()
+
+    const after = (await json("sync")).notes[0]
+    expect(after).toMatchObject({ deleted: 0, changed: 1, notes: 5 })
+    expect(after.not_read).toBeUndefined()
+    expect(await idOf("Projects/Harbour.md")).toBe(before)
   })
 
   it("reports a file an older state file left unmarked as not read", async () => {

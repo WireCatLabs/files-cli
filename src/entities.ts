@@ -90,6 +90,8 @@ const OWN_FIELDS: Readonly<Record<string, readonly string[]>> = {
     "owner_only",
     "facts",
     "dropped",
+    "read_chars",
+    "text_chars",
   ],
 }
 

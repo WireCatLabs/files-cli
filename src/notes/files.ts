@@ -83,12 +83,28 @@ export const noteFiles = (
   folder: string,
   ignore: string[] = [],
   extensions = NOTE_EXTENSIONS,
-  { skipExported = true }: { skipExported?: boolean } = {},
+  {
+    skipExported = true,
+    onUnreadable,
+  }: {
+    skipExported?: boolean
+    /** A folder inside this one that could not be listed: what it holds is not known. Without it, the error is thrown. */
+    onUnreadable?: (folder: string, error: unknown) => void
+  } = {},
 ): string[] => {
   const matches = matcher(ignore)
   const ignored = (path: string) => matches(relative(folder, path).split(sep).join("/"))
+  const entriesOf = (dir: string) => {
+    try {
+      return readdirSync(dir, { withFileTypes: true })
+    } catch (error) {
+      if (dir === folder || !onUnreadable) throw error
+      onUnreadable(dir, error)
+      return []
+    }
+  }
   const walk = (dir: string): string[] =>
-    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    entriesOf(dir).flatMap((entry) => {
       if (entry.name.startsWith(".")) return []
       const path = join(dir, entry.name)
       if (ignored(path)) return []

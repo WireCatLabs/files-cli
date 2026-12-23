@@ -23,7 +23,7 @@ import { subjectOf } from "../people/subject.js"
 import { refuseBareNumber } from "../refs.js"
 import { leavesComputer, READER_IDS, READERS, type Reader, type ReaderContext, readerOf } from "./readers/index.js"
 import { OLLAMA, ollama, ollamaAddressAllowed } from "./readers/ollama.js"
-import { suggestFacts } from "./suggest.js"
+import { READ_CHARS, suggestFacts } from "./suggest.js"
 
 const READERS_QUERY = defineQuery({
   entity: "source_reader",
@@ -219,6 +219,8 @@ export const readerCommands = (
               subject: finding.subject ?? null,
             })),
             dropped: done.dropped,
+            readChars: Math.min(record.text.length, READ_CHARS),
+            textChars: record.text.length,
           }
         })
         print(
@@ -230,6 +232,9 @@ export const readerCommands = (
               : `${item.ref}  ${item.facts.length} fact${item.facts.length === 1 ? "" : "s"} waiting for you in ` +
                 `batch ${item.batch}${item.reused ? " (read before; the reader was not asked again)" : ""}`,
             ...item.facts.map((fact) => `  ${fact.id}  ${fact.statement}\n      "${fact.quote}"`),
+            ...(item.readChars < item.textChars
+              ? [`  only the first ${item.readChars} of its ${item.textChars} characters were read; the rest was not`]
+              : []),
             ...(item.dropped.length
               ? [`  dropped ${item.dropped.length}: ${item.dropped.map((d) => d.why).join(", ")}`]
               : []),

@@ -87,6 +87,8 @@ where it starts in the recording:
 - **A recording is heard once.** Its document keeps the hash of the recording's bytes. The next import with
   `--transcribe` finds the same hash and sends the stored text again, so the recording is not heard again and the
   document stays `unchanged`. A changed recording is heard again.
+- **Each transcript is saved before the next recording is heard**, so an import that is stopped keeps what it heard and
+  the next one goes on from there. The other files are imported after the recordings.
 - `--dry-run` does not transcribe: it lists new recordings under `skipped`.
 - One recording plays as one voice: speakers are not told apart. A recording longer than an hour, or one the decoder
   cannot read, is listed under `skipped` and the rest of the folder is imported.

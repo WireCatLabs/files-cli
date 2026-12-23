@@ -17,7 +17,8 @@ export const READER_BOT = "files-reader"
 
 const MOST_FACTS = 16
 const STATEMENT_CHARS = 2000
-const READ_CHARS = 120_000
+/** A longer source is read up to here, and the answer says so. */
+export const READ_CHARS = 120_000
 
 const SYSTEM = [
   "You read one source the owner saved and propose the facts in it worth remembering.",

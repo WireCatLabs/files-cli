@@ -143,6 +143,9 @@ each answer:
 - a fact already stored from this source is dropped and named as `duplicate_of`, and a fact repeated in the answer
   is kept once.
 
+The reader is given the first 120,000 characters of a longer source. The answer says so: `read_chars` is what the reader
+was given and `text_chars` is the length of the source.
+
 What remains is one findings batch that cites the source, each fact with its quote, staged by `files-reader` with
 the reader and model as its model. **Only you confirm it**, even when `agent_decisions` is on:
 `wcat actions confirm <batch> [fact ids] --fingerprint <fingerprint>` creates the facts you name and rejects the
