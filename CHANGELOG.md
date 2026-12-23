@@ -2,6 +2,32 @@
 
 Notable changes to `@wirecat/files-cli`. One section per version, newest first.
 
+## 0.11.0 — 23.12.2026
+
+### Added
+
+- `sources suggest` answers `read_chars` and `text_chars`, and says in words when the reader was given only the first
+  120,000 characters of a longer source. Before, facts after that point were missing and nothing said why.
+
+### Changed — may break callers
+
+- **A locked or unreachable keyring is its own error, never "not signed in"** (cli-core 3.22.0, cli-base 3.8.0). The
+  command fails with `provider_unavailable` and reason `credentials.unreachable` (exit 12) and asks to unlock the
+  keyring. It was `configuration_error` with `keyring.unreachable` (exit 3). Watch for: a script that matched the old
+  reason or exit 3 must match the new ones.
+
+### Fixed
+
+- **A question about a period finds what was edited after it** (cli-core 3.22.13 and 3.22.14). A `date:` window of up to
+  400 days in `search notes` also keeps a note edited later when one of its lines is dated inside the window, and the hit
+  shows those lines, with their number in `dated_inside`. A hit whose excerpt is only a part of the note says how long
+  the text is, in `text_length`.
+- Built on @wirecat/cli-core 3.23.0 and @wirecat/cli-base 3.9.0 (were 3.22.0 and 3.8.0).
+- **One file or folder that cannot be opened no longer stops the sync of a notes folder.** It is listed under
+  `not_read` with the reason, the rest is synced, and its notes, tags and links stay as they were.
+- **`import --transcribe` saves each transcript as soon as it is heard.** It saved them only after the last recording,
+  so an import stopped after an hour kept nothing, and a paid service was paid again.
+
 ## 0.10.0 — 13.12.2026
 
 ### Added
