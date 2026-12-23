@@ -213,9 +213,18 @@ const folderImport = async (
 
 /** A known export given alone takes the folder path, which skips it with the command that reads it. */
 const isKnownExport = async (path: string) => {
-  const found = await walk(path).catch(() => undefined)
+  const found = await walk(path).catch(() => {
+    // The import that follows walks the same path and names what it cannot read.
+    return undefined
+  })
   const [file] = found?.files ?? []
-  return file !== undefined && (await exportHintOf(file).catch(() => undefined)) !== undefined
+  return (
+    file !== undefined &&
+    (await exportHintOf(file).catch(() => {
+      // A file that cannot be opened is no known export; the import that follows says why it was not read.
+      return undefined
+    })) !== undefined
+  )
 }
 
 export const importText = (receipt: ImportReceipt): string =>

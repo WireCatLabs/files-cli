@@ -17,7 +17,9 @@ const addressOf = (env: NodeJS.ProcessEnv): string => {
   let given: string | undefined
   try {
     given = loadConfig(env).sources?.base_url
-  } catch {}
+  } catch {
+    // A config file that cannot be read gives no address, so Ollama's own default stands.
+  }
   if (given === undefined) return OLLAMA
   if (!ollamaAddressAllowed(given))
     throw new CliError("configuration_error", `sources.base_url ${given} is not on this computer`, {

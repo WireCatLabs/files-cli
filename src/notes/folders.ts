@@ -103,7 +103,9 @@ export const detectFormat = (path: string): DialectName => {
   for (let at = real(path); ; at = dirname(at)) {
     try {
       if (statSync(join(at, ".obsidian")).isDirectory()) return "obsidian"
-    } catch {}
+    } catch {
+      // No `.obsidian` here: look in the folder above.
+    }
     if (dirname(at) === at) return "markdown"
   }
 }

@@ -39,7 +39,9 @@ const directory = (path: string): string => {
   let isDirectory = false
   try {
     isDirectory = statSync(at).isDirectory()
-  } catch {}
+  } catch {
+    // A path that cannot be read is refused just below.
+  }
   if (!isDirectory) throw new CliError("not_found", `${at} is not a folder`)
   return at
 }

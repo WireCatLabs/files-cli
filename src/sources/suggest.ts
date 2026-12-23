@@ -130,7 +130,10 @@ const knownFacts = async (store: MessageStore, ref: string) => {
   const known = new Map<string, string>()
   for (const { from } of links) {
     if (!from.startsWith("fact:")) continue
-    const fact = await store.facts.get(from).catch(() => undefined)
+    const fact = await store.facts.get(from).catch(() => {
+      // A link can outlive its fact; a fact that is gone is not a known one.
+      return undefined
+    })
     if (fact && fact.status !== "rejected") known.set(folded(fact.statement), from)
   }
   return known
