@@ -1,9 +1,1 @@
-[
-  {
-    "group": "files",
-    "rule": "same-entity-schema",
-    "target": "entity note",
-    "reason": "cli-core 3.12.0 adds a field to the shared note entity; drive, max, tg and wa on npm still use cli-core 3.9.0 or 3.10.1 and match once they move to 3.12.0",
-    "review_after": "2026-12-10"
-  }
-]
+[]
